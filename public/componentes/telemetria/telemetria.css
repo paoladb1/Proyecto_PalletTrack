@@ -1,59 +1,65 @@
+
 /* TELEMETRÍA */
 
 .telemetry-filters {
-    grid-template-columns: 1fr 1fr auto;
-    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.telemetry-filters input,
+.telemetry-filters select {
+    flex: 1;
+    min-width: 180px;
 }
 
 .telemetry-grid {
     display: grid;
-    grid-template-columns: 1.5fr .9fr;
+    grid-template-columns: 2fr 1fr;
     gap: 20px;
 }
 
-.telemetry-grid table {
-    min-width: 480px;
+.alerts-card {
+    background: white;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
 }
 
-.alerts-card {
-    height: fit-content;
+.alerts-card h3 {
+    color: #0B2F59;
+    margin-bottom: 15px;
 }
 
 .alert-item {
+    padding: 14px;
     margin-bottom: 12px;
-    padding: 15px;
-    border-radius: 9px;
+    border-radius: 8px;
+    background: #EAF3FC;
 }
 
 .alert-warning {
-    border: 1px solid #ffe1bd;
-    background: #fff4e8;
+    background: #FFF7DF;
+    border-left: 4px solid #F5B82E;
 }
 
 .alert-info {
-    border: 1px solid #d8eaff;
-    background: #eff7ff;
+    background: #EAF3FC;
+    border-left: 4px solid #1674BD;
 }
 
 .alert-heading {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #0B2F59;
 }
 
-.alert-heading strong {
-    color: #153b63;
-    font-size: 11px;
-}
-
-.alert-heading small {
-    color: #8491a1;
-    font-size: 10px;
-}
-
-.alert-item p {
-    color: #52677d;
-    font-size: 12px;
-    line-height: 1.6;
+@media (max-width: 750px) {
+    .telemetry-grid {
+        grid-template-columns: 1fr;
+    }
 }

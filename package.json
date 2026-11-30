@@ -1,9 +1,11 @@
+
 {
   "name": "pallettrack",
   "version": "1.0.0",
-  "description": "",
+  "description": "Sistema de gestión y control de inventario mediante códigos QR",
   "main": "index.js",
   "scripts": {
+    "start": "node index.js",
     "test": "node --test"
   },
   "keywords": [],
