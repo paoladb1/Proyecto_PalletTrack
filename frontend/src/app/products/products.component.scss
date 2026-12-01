@@ -1,0 +1,4 @@
+:host { display: block; }
+.product-actions { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.product-actions button:first-child { color: #3177ad; }
+.product-actions .delete-button { color: #b85a57; }
