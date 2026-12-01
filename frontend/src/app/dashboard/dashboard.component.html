@@ -1,4 +1,11 @@
-<section class="welcome"><div><div class="eyebrow">PANEL DE CONTROL</div><h2>Bienvenido a PalletTrack</h2><p>Resumen de inventario y actividad de tu almacén.</p></div><div class="date-chip">{{ currentDate }}</div></section>
+<section class="welcome">
+  <div>
+    <div class="eyebrow">PANEL DE CONTROL</div>
+    <h2>Bienvenido a PalletTrack</h2>
+    <p>Resumen de inventario y actividad de tu almacén.</p>
+  </div>
+  <div class="date-chip">{{ currentDate }}</div>
+</section>
 <section class="stats-grid" aria-label="Resumen de inventario">
   <mat-card class="stat-card"><div class="stat-head"><span class="stat-icon blue">PR</span><span class="stat-label">CATÁLOGO</span></div><div class="stat-value">{{ inventory.products().length }}</div><div class="stat-title">Productos registrados</div><div class="stat-foot">Productos en el catálogo</div></mat-card>
   <mat-card class="stat-card"><div class="stat-head"><span class="stat-icon green">UB</span><span class="stat-label">ALMACÉN</span></div><div class="stat-value">{{ inventory.locations().length }}</div><div class="stat-title">Ubicaciones</div><div class="stat-foot">Posiciones registradas</div></mat-card>

@@ -1,14 +1,33 @@
 <mat-sidenav-container class="shell">
   <mat-sidenav class="sidebar" mode="side" [opened]="true">
-    <a class="brand" routerLink="/inicio" aria-label="PalletTrack, inicio"><img src="/logo/logoblanco.png" alt="" /><span><strong>PalletTrack</strong><small>SISTEMA DE INVENTARIO</small></span></a>
+    <a class="brand" routerLink="/inicio" aria-label="PalletTrack, inicio">
+      <img src="/logo/logoblanco.png" alt="" />
+      <span>
+        <strong>PalletTrack</strong><small>SISTEMA DE INVENTARIO</small>
+      </span>
+    </a>
     <div class="nav-heading">MENÚ PRINCIPAL</div>
     <nav aria-label="Navegación principal">
-      @for (link of links; track link.path) { <a mat-button class="nav-item" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-icon">{{ link.short }}</span><span>{{ link.label }}</span></a> }
+      @for (link of links; track link.path) { <a mat-button class="nav-item" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-icon">{{ link.short }}</span>
+        <span>{{ link.label }}</span></a> }
     </nav>
-    <div class="sidebar-bottom"><span class="status-dot"></span> Almacén conectado<a href="/legacy/">Interfaz anterior</a></div>
+    <div class="sidebar-bottom">
+      <span class="status-dot"></span> Almacén conectado
+      <a href="/legacy/">Interfaz anterior</a>
+    </div>
   </mat-sidenav>
   <mat-sidenav-content class="workspace">
-    <header class="topbar"><div><div class="eyebrow">PalletTrack / {{ title }}</div><h1>{{ title }}</h1></div><div class="account"><span class="avatar">{{ auth.user()?.empresa?.slice(0, 2)?.toLocaleUpperCase() }}</span><span><strong>{{ auth.user()?.empresa }}</strong><small>{{ auth.user()?.nombre }}</small></span><button mat-button type="button" class="logout-button" (click)="logout()">Cerrar sesión</button></div></header>
+    <header class="topbar"><div>
+      <div class="eyebrow">PalletTrack / {{ title }}</div>
+      <h1>{{ title }}</h1></div><div class="account">
+        <span class="avatar">{{ auth.user()?.empresa?.slice(0, 2)?.toLocaleUpperCase() }}</span>
+        <span>
+          <strong>{{ auth.user()?.empresa }}</strong>
+          <small>{{ auth.user()?.nombre }}</small>
+        </span>
+        <button mat-button type="button" class="logout-button" (click)="logout()">Cerrar sesión</button>
+      </div>
+    </header>
     <main class="content"><router-outlet /><footer class="footer">PalletTrack · Sistema de gestión de almacenes</footer></main>
   </mat-sidenav-content>
 </mat-sidenav-container>
