@@ -1,56 +1,112 @@
 import { Injectable, signal } from '@angular/core';
+import { User } from '@supabase/supabase-js';
+import { SupabaseService } from '../data/supabase.service';
 
-export interface UserAccount { empresa: string; nombre: string; correo: string; password: string; }
-export type UserSession = Omit<UserAccount, 'password'>;
+export interface UserSession { empresa: string; nombre: string; correo: string; }
+
+export interface RegistrationResult {
+  error: string | null;
+  inviteCode?: string;
+  emailConfirmationRequired?: boolean;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  readonly user = signal<UserSession | null>(this.readSession());
+  readonly user = signal<UserSession | null>(null);
+  readonly initializationError = signal('');
+  private initialization: Promise<void> | null = null;
+
+  constructor(private readonly supabase: SupabaseService) {}
+
   get authenticated(): boolean { return this.user() !== null; }
+
+  initialize(): Promise<void> {
+    if (!this.initialization) {
+      this.initialization = this.initializeSession().catch(error => {
+        this.initializationError.set(error instanceof Error ? error.message : 'No se pudo iniciar la conexión con Supabase.');
+        this.initialization = null;
+        throw error;
+      });
+    }
+    return this.initialization;
+  }
+
+  private async initializeSession(): Promise<void> {
+    this.initializationError.set('');
+    await this.supabase.initialize();
+    const client = this.supabase.client;
+    const { data, error } = await client.auth.getSession();
+    if (error) throw new Error(`No se pudo recuperar la sesión de Supabase: ${error.message}`);
+    this.user.set(this.toSession(data.session?.user ?? null));
+    client.auth.onAuthStateChange((_event, session) => this.user.set(this.toSession(session?.user ?? null)));
+  }
 
   async login(emailValue: string, password: string, remember: boolean): Promise<string | null> {
     const email = emailValue.trim().toLocaleLowerCase('es-MX');
     if (!email || !password) return 'Completa el correo y la contraseña.';
-    try {
-      const found = this.readUsers().find(user => user.correo === email);
-      if (!found || found.password !== await this.hash(password)) return 'Correo o contraseña incorrectos.';
-      const session: UserSession = { empresa: found.empresa, nombre: found.nombre, correo: found.correo };
-      localStorage.removeItem('sesion'); sessionStorage.removeItem('sesion');
-      (remember ? localStorage : sessionStorage).setItem('sesion', JSON.stringify(session)); this.user.set(session);
-      return null;
-    } catch { return 'No se pudo iniciar sesión en este navegador.'; }
+
+    this.supabase.setRememberSession(remember);
+    const { error } = await this.supabase.client.auth.signInWithPassword({ email, password });
+    if (!error) return null;
+    if (error.code === 'email_not_confirmed') return 'Confirma tu correo antes de iniciar sesión.';
+    if (error.code === 'invalid_credentials') return 'Correo o contraseña incorrectos.';
+    return `No se pudo iniciar sesión: ${error.message}`;
   }
 
-  async register(input: { empresa: string; nombre: string; correo: string; password: string; confirm: string; terms: boolean }): Promise<string | null> {
-    const empresa = input.empresa.trim(); const nombre = input.nombre.trim(); const correo = input.correo.trim().toLocaleLowerCase('es-MX');
-    if (!empresa || !nombre || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) || input.password.length < 8 || input.password !== input.confirm || !input.terms) return 'Revisa los datos, usa una contraseña de al menos 8 caracteres y acepta los términos.';
-    const users = this.readUsers();
-    if (users.some(user => user.correo === correo)) return 'Este correo ya está registrado.';
-    try {
-      users.push({ empresa, nombre, correo, password: await this.hash(input.password) });
-      localStorage.setItem('usuarios', JSON.stringify(users));
-      localStorage.setItem('datosEmpresa', JSON.stringify({ nombre: empresa, rfc: '', correo, telefono: '', direccion: '' }));
-      return null;
-    } catch { return 'No se pudo guardar la cuenta en este navegador.'; }
+  async register(input: { empresa: string; nombre: string; correo: string; password: string; confirm: string; terms: boolean; inviteCode: string }): Promise<RegistrationResult> {
+    const empresa = input.empresa.trim();
+    const nombre = input.nombre.trim();
+    const correo = input.correo.trim().toLocaleLowerCase('es-MX');
+    const inviteCode = input.inviteCode.trim();
+    if (!empresa || !nombre || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) || input.password.length < 8 || input.password !== input.confirm || !input.terms) {
+      return { error: 'Revisa los datos, usa una contraseña de al menos 8 caracteres y acepta los términos.' };
+    }
+
+    const newCompanyInviteCode = inviteCode ? null : this.createInviteCode();
+    const { data, error } = await this.supabase.client.auth.signUp({
+      email: correo,
+      password: input.password,
+      options: {
+        data: {
+          company_name: empresa,
+          name: nombre,
+          ...(inviteCode ? { company_join_code: inviteCode } : { new_company_invite_code: newCompanyInviteCode })
+        }
+      }
+    });
+
+    if (error) return { error: `No se pudo crear la cuenta: ${error.message}` };
+    return {
+      error: null,
+      inviteCode: newCompanyInviteCode ?? undefined,
+      emailConfirmationRequired: !data.session
+    };
   }
 
-  logout(): void { localStorage.removeItem('sesion'); sessionStorage.removeItem('sesion'); this.user.set(null); }
-  updateCompany(name: string): void {
-    const user = this.user(); if (!user) return;
-    const updated = { ...user, empresa: name };
-    const storage = localStorage.getItem('sesion') ? localStorage : sessionStorage;
-    storage.setItem('sesion', JSON.stringify(updated)); this.user.set(updated);
+  async logout(): Promise<void> {
+    const { error } = await this.supabase.client.auth.signOut();
+    if (error) throw new Error(`No se pudo cerrar la sesión: ${error.message}`);
+    this.user.set(null);
   }
-  private readUsers(): UserAccount[] {
-    try { const value: unknown = JSON.parse(localStorage.getItem('usuarios') || '[]'); return Array.isArray(value) ? value as UserAccount[] : []; }
-    catch { return []; }
+
+  async updateCompany(name: string): Promise<void> {
+    const { data, error } = await this.supabase.client.auth.updateUser({ data: { company_name: name } });
+    if (error) throw new Error(`No se pudo actualizar la empresa: ${error.message}`);
+    this.user.set(this.toSession(data.user));
   }
-  private readSession(): UserSession | null {
-    try { const saved = localStorage.getItem('sesion') || sessionStorage.getItem('sesion'); return saved ? JSON.parse(saved) as UserSession : null; }
-    catch { return null; }
+
+  private toSession(user: User | null): UserSession | null {
+    if (!user) return null;
+    const metadata = user.user_metadata;
+    return {
+      empresa: typeof metadata['company_name'] === 'string' ? metadata['company_name'] : '',
+      nombre: typeof metadata['name'] === 'string' ? metadata['name'] : '',
+      correo: user.email ?? ''
+    };
   }
-  private async hash(value: string): Promise<string> {
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+
+  private createInviteCode(): string {
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
   }
 }

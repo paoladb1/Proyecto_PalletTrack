@@ -14,7 +14,7 @@
       </div>
 
       @if (registeredMessage) { 
-        <p class="company-message">Cuenta creada. Ya puedes iniciar sesión.</p> 
+        <p class="company-message">Cuenta creada. Ya puedes iniciar sesión.</p>
       }
       <form (ngSubmit)="login()" class="auth-form">
         <mat-form-field appearance="outline">
@@ -56,6 +56,10 @@
           <input matInput name="company" [(ngModel)]="company" autocomplete="organization" required />
         </mat-form-field>
         <mat-form-field appearance="outline">
+          <mat-label>Código de invitación de empresa (opcional)</mat-label>
+          <input matInput name="inviteCode" [(ngModel)]="inviteCode" autocomplete="off" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>Nombre completo</mat-label>
           <input matInput name="name" [(ngModel)]="name" autocomplete="name" required />
         </mat-form-field>
@@ -74,9 +78,14 @@
           </mat-form-field>
         </div>
         <mat-checkbox name="terms" [(ngModel)]="terms">Acepto los términos y condiciones</mat-checkbox>
-        @if (message()) { 
-          <p class="auth-message" role="alert">{{ message() }}</p> 
+        @if (companyInviteCode()) {
+          <p class="company-message">Comparte este código solo con integrantes de tu empresa:</p>
+          <code class="company-invite-code">{{ companyInviteCode() }}</code>
         }
+        @if (message()) {
+          <p class="auth-message" [class.auth-success]="success()" role="status">{{ message() }}</p>
+        }
+        @if (auth.authenticated) { <a mat-button routerLink="/inicio">Ir al sistema</a> }
         <button mat-flat-button color="primary" type="submit" class="auth-submit">Crear cuenta</button>
       </form>
       <div class="auth-switch">¿Ya tienes cuenta? 

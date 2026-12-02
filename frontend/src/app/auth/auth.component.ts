@@ -16,6 +16,8 @@ import { AuthService } from './auth.service';
 })
 export class AuthComponent {
   readonly message = signal('');
+  readonly success = signal(false);
+  readonly companyInviteCode = signal('');
   email = '';
   password = '';
   remember = false;
@@ -24,9 +26,10 @@ export class AuthComponent {
   registerEmail = '';
   registerPassword = '';
   confirmation = '';
+  inviteCode = '';
   terms = false;
 
-  constructor(private readonly auth: AuthService, private readonly router: Router, private readonly route: ActivatedRoute) {}
+  constructor(readonly auth: AuthService, private readonly router: Router, private readonly route: ActivatedRoute) {}
   get isRegister(): boolean { return this.router.url.startsWith('/registro'); }
   get registeredMessage(): boolean { return this.route.snapshot.queryParamMap.has('registered'); }
   async login(): Promise<void> {
@@ -35,8 +38,12 @@ export class AuthComponent {
     await this.router.navigateByUrl('/inicio');
   }
   async register(): Promise<void> {
-    const error = await this.auth.register({ empresa: this.company, nombre: this.name, correo: this.registerEmail, password: this.registerPassword, confirm: this.confirmation, terms: this.terms });
-    if (error) { this.message.set(error); return; }
-    await this.router.navigate(['/login'], { queryParams: { registered: 1 } });
+    this.companyInviteCode.set('');
+    this.success.set(false);
+    const result = await this.auth.register({ empresa: this.company, nombre: this.name, correo: this.registerEmail, password: this.registerPassword, confirm: this.confirmation, terms: this.terms, inviteCode: this.inviteCode });
+    if (result.error) { this.message.set(result.error); return; }
+    this.success.set(true);
+    this.companyInviteCode.set(result.inviteCode ?? '');
+    this.message.set(result.emailConfirmationRequired ? 'Cuenta creada. Confirma tu correo para iniciar sesión.' : 'Cuenta creada. Ya puedes iniciar sesión.');
   }
 }

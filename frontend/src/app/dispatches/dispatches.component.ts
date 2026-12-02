@@ -11,7 +11,7 @@ import { Dispatch, InventoryService } from '../data/inventory.service';
 
 @Component({ selector: 'app-dispatches', standalone: true, imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTableModule], templateUrl: './dispatches.component.html', styleUrl: './dispatches.component.scss' })
 export class DispatchesComponent {
-  readonly order = signal(''); readonly status = signal('todos'); readonly code = signal(''); readonly message = signal(''); readonly validatedCode = signal<string | null>(null);
+  readonly order = signal(''); readonly status = signal('todos'); readonly code = signal(''); readonly message = signal(''); readonly saving = signal(false); readonly validatedCode = signal<string | null>(null);
   readonly columns = ['codigo', 'lote', 'ubicacion', 'estado', 'acciones'];
   readonly orders = computed(() => [...new Set(this.inventory.dispatches().map(item => item.orden))]);
   readonly currentOrder = computed(() => this.order() || this.orders()[0] || '');
@@ -36,16 +36,20 @@ export class DispatchesComponent {
     }
     this.validatedCode.set(item.codigo); this.message.set(`Tarima ${item.codigo} validada para la orden ${item.orden}.`);
   }
-  confirm(): void {
+  async confirm(): Promise<void> {
     const item = this.validated;
     if (!item || item.estado !== 'Pendiente') { this.message.set('Valida una tarima pendiente antes de confirmar.'); return; }
-    this.inventory.dispatches.update(rows => rows.map(row => row.codigo === item.codigo ? { ...row, estado: 'Despachada' } : row)); this.inventory.saveDispatches();
-    if (item.sku && item.almacen) {
-      this.inventory.products.update(rows => rows.map(row => row.sku === item.sku ? { ...row, [item.almacen!]: Number(row[item.almacen!] || 0) - 1 } : row)); this.inventory.saveProducts();
+    this.saving.set(true);
+    this.message.set('');
+    try {
+      await this.inventory.confirmDispatch(item);
+      this.code.set('');
+      this.validatedCode.set(null);
+      this.message.set('Embarque confirmado correctamente.');
+    } catch (error) {
+      this.message.set(error instanceof Error ? error.message : 'No se pudo confirmar el despacho en Supabase.');
+    } finally {
+      this.saving.set(false);
     }
-    const fecha = new Date().toISOString();
-    this.inventory.addMovement({ fecha, tarima: item.codigo, lote: item.lote, evento: 'Despacho', ubicacion: item.ubicacion, escaner: 'SCANNER-01' });
-    this.inventory.addTelemetry({ fecha, escaner: 'SCANNER-01', tarima: item.codigo, bateria: 90, evento: 'DESPACHO_CONFIRMADO', descripcion: `Despacho confirmado para la orden ${item.orden}.` });
-    this.code.set(''); this.validatedCode.set(null); this.message.set('Embarque confirmado correctamente.');
   }
 }

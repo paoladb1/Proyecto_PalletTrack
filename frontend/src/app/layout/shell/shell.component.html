@@ -1,5 +1,10 @@
 <mat-sidenav-container class="shell">
-  <mat-sidenav class="sidebar" mode="side" [opened]="true">
+  <mat-sidenav
+    class="sidebar"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile() || menuOpen()"
+    [disableClose]="!isMobile()"
+    (closedStart)="closeMenu()">
     <a class="brand" routerLink="/inicio" aria-label="PalletTrack, inicio">
       <img src="/logo/logoblanco.png" alt="" />
       <span>
@@ -7,19 +12,32 @@
       </span>
     </a>
     <div class="nav-heading">MENÚ PRINCIPAL</div>
-    <nav aria-label="Navegación principal">
-      @for (link of links; track link.path) { <a mat-button class="nav-item" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-icon">{{ link.short }}</span>
+    <nav id="primary-navigation" aria-label="Navegación principal">
+      @for (link of links; track link.path) { <a mat-button class="nav-item" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()"><span class="nav-icon">{{ link.short }}</span>
         <span>{{ link.label }}</span></a> }
     </nav>
     <div class="sidebar-bottom">
       <span class="status-dot"></span> Almacén conectado
-      <a href="/legacy/">Interfaz anterior</a>
+      <a href="/legacy/" (click)="closeMenu()">Interfaz anterior</a>
     </div>
   </mat-sidenav>
   <mat-sidenav-content class="workspace">
-    <header class="topbar"><div>
+    <header class="topbar"><div class="page-heading">
+      <button
+        mat-button
+        type="button"
+        class="menu-toggle"
+        [attr.aria-label]="menuOpen() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+        aria-controls="primary-navigation"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+      <div>
       <div class="eyebrow">PalletTrack / {{ title }}</div>
-      <h1>{{ title }}</h1></div><div class="account">
+      <h1>{{ title }}</h1>
+      </div>
+      </div><div class="account">
         <span class="avatar">{{ auth.user()?.empresa?.slice(0, 2)?.toLocaleUpperCase() }}</span>
         <span>
           <strong>{{ auth.user()?.empresa }}</strong>
@@ -28,6 +46,10 @@
         <button mat-button type="button" class="logout-button" (click)="logout()">Cerrar sesión</button>
       </div>
     </header>
-    <main class="content"><router-outlet /><footer class="footer">PalletTrack · Sistema de gestión de almacenes</footer></main>
+    <main class="content">
+      @if (loadingData()) { <p role="status">Cargando datos de la empresa…</p> }
+      @if (loadError()) { <section role="alert"><p>{{ loadError() }}</p><button mat-button type="button" (click)="loadInventory()">Reintentar</button></section> }
+      <router-outlet /><footer class="footer">PalletTrack · Sistema de gestión de almacenes</footer>
+    </main>
   </mat-sidenav-content>
 </mat-sidenav-container>

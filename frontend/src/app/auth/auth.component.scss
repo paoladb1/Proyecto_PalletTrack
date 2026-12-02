@@ -116,6 +116,10 @@
     line-height: 1.5; 
 }
 
+.auth-success { color: #3177ad; }
+.company-message { color: #3177ad; font-size: 12px; line-height: 1.5; }
+.company-invite-code { overflow-wrap: anywhere; padding: 10px; border-radius: 6px; background: #f1f6fa; color: #193957; }
+
 .auth-switch { 
     display: flex; 
     align-items: center; 
