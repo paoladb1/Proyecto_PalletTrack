@@ -1,5 +1,12 @@
 function renderizarDespachos() {
-    const orden = document.getElementById("orden-cliente").value;
+    const selectorOrden = document.getElementById("orden-cliente");
+    const seleccionAnterior = selectorOrden.value;
+    const ordenes = [...new Set(despachos.map(despacho => despacho.orden).filter(Boolean))].sort();
+    selectorOrden.innerHTML = '<option value="">Selecciona una orden</option>' + ordenes
+        .map(orden => '<option value="' + escaparHTML(orden) + '">' + escaparHTML(orden) + '</option>')
+        .join("");
+    selectorOrden.value = ordenes.includes(seleccionAnterior) ? seleccionAnterior : (ordenes[0] || "");
+    const orden = selectorOrden.value;
     const estado = document.getElementById("estado-despacho").value;
     const deOrden = despachos.filter(despacho => despacho.orden === orden);
     const filtrados = deOrden.filter(despacho => estado === "todos" || despacho.estado === estado);

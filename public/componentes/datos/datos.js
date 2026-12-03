@@ -7,29 +7,11 @@ const clavesPanel = {
 };
 
 const datosInicialesPanel = {
-    productos: [
-        { sku: "PRO-001", producto: "Tarima de madera", unidad: "Pieza", norte: 60, centro: 40, sur: 20, activo: true },
-        { sku: "PRO-002", producto: "Materia prima", unidad: "Kilogramo", norte: 100, centro: 80, sur: 30, activo: true },
-        { sku: "PRO-003", producto: "Empaque industrial", unidad: "Paquete", norte: 0, centro: 0, sur: 0, activo: true }
-    ],
-    ubicaciones: [
-        { codigo: "UBI-001", zona: "Zona A", rack: "Rack 01", nivel: "Nivel 01", estado: "Disponible" },
-        { codigo: "UBI-002", zona: "Zona B", rack: "Rack 03", nivel: "Nivel 02", estado: "Disponible" },
-        { codigo: "UBI-003", zona: "Zona C", rack: "Rack 04", nivel: "Nivel 01", estado: "Ocupado" }
-    ],
-    despachos: [
-        { codigo: "PAL-2026-001", orden: "PED-2026-018", lote: "LOT-2026-05", sku: "PRO-001", almacen: "norte", producto: "Tarima de madera", ubicacion: "Almacén Norte / A-02", estado: "Pendiente" },
-        { codigo: "PAL-2026-002", orden: "PED-2026-018", lote: "LOT-2026-06", sku: "PRO-002", almacen: "centro", producto: "Materia prima", ubicacion: "Almacén Centro / B-01", estado: "Pendiente" },
-        { codigo: "PAL-2026-003", orden: "PED-2026-019", lote: "LOT-2026-05", sku: "PRO-003", almacen: "sur", producto: "Empaque industrial", ubicacion: "Almacén Sur / C-03", estado: "Despachada" }
-    ],
-    movimientos: [
-        { fecha: "2026-02-20T08:15:00", tarima: "PAL-2026-001", lote: "LOT-2026-05", evento: "Recepción", ubicacion: "Almacén Norte / A-02", escaner: "SCANNER-01" },
-        { fecha: "2026-02-20T10:30:00", tarima: "PAL-2026-001", lote: "LOT-2026-05", evento: "Reubicación", ubicacion: "Almacén Norte / Rack 04", escaner: "SCANNER-01" },
-        { fecha: "2026-02-21T09:10:00", tarima: "PAL-2026-001", lote: "LOT-2026-05", evento: "Traslado", ubicacion: "Almacén Centro / B-01", escaner: "SCANNER-02" },
-        { fecha: "2026-02-22T10:26:00", tarima: "PAL-2026-003", lote: "LOT-2026-05", evento: "Recepción", ubicacion: "Almacén Sur / C-03", escaner: "SCANNER-01" },
-        { fecha: "2026-02-23T11:40:00", tarima: "PAL-2026-002", lote: "LOT-2026-06", evento: "Despacho", ubicacion: "Almacén Centro / Andén 2", escaner: "SCANNER-02" }
-    ],
-    telemetria: crearTelemetriaInicial()
+    productos: [],
+    ubicaciones: [],
+    despachos: [],
+    movimientos: [],
+    telemetria: []
 };
 
 let productos = [];
@@ -39,14 +21,7 @@ let movimientos = [];
 let eventosTelemetria = [];
 let tarimaValidada = null;
 
-function crearTelemetriaInicial() {
-    const ahora = Date.now();
-    return [
-        { escaner: "SCANNER-01", tarima: "PAL-2026-001", bateria: 90, evento: "ESCANEO_REGISTRADO", descripcion: "Recepción registrada correctamente.", fecha: new Date(ahora - 10 * 60000).toISOString() },
-        { escaner: "SCANNER-02", tarima: "PAL-2026-002", bateria: 76, evento: "BATERIA_BAJA", descripcion: "El escáner requiere carga próximamente.", fecha: new Date(ahora - 45 * 60000).toISOString() },
-        { escaner: "SCANNER-01", tarima: "PAL-2026-003", bateria: 88, evento: "TARIMA_DANADA", descripcion: "Empaque reportado como dañado.", fecha: new Date(ahora - 2 * 3600000).toISOString() }
-    ];
-}
+
 
 function leerListaGuardada(clave, datosIniciales) {
     const guardado = localStorage.getItem(clave);
@@ -67,7 +42,25 @@ function guardarLista(clave, datos) {
     localStorage.setItem(clave, JSON.stringify(datos));
 }
 
+function limpiarDatosDeDemostracion() {
+    const productosDeEjemplo = new Set(["PRO-001", "PRO-002", "PRO-003"]);
+    const ubicacionesDeEjemplo = new Set(["UBI-001", "UBI-002", "UBI-003"]);
+    const tarimasDeEjemplo = new Set(["PAL-2026-001", "PAL-2026-002", "PAL-2026-003"]);
+    const limpiar = (clave, esEjemplo) => {
+        const guardado = localStorage.getItem(clave);
+        if (guardado === null) return;
+        const datos = JSON.parse(guardado);
+        if (Array.isArray(datos)) localStorage.setItem(clave, JSON.stringify(datos.filter(item => !esEjemplo(item))));
+    };
+    limpiar(clavesPanel.productos, item => productosDeEjemplo.has(item.sku));
+    limpiar(clavesPanel.ubicaciones, item => ubicacionesDeEjemplo.has(item.codigo));
+    limpiar(clavesPanel.despachos, item => tarimasDeEjemplo.has(item.codigo));
+    limpiar(clavesPanel.movimientos, item => tarimasDeEjemplo.has(item.tarima));
+    limpiar(clavesPanel.telemetria, item => tarimasDeEjemplo.has(item.tarima));
+}
+
 function inicializarDatosPanel() {
+    limpiarDatosDeDemostracion();
     productos = leerListaGuardada(clavesPanel.productos, datosInicialesPanel.productos);
     ubicaciones = leerListaGuardada(clavesPanel.ubicaciones, datosInicialesPanel.ubicaciones);
     despachos = leerListaGuardada(clavesPanel.despachos, datosInicialesPanel.despachos);

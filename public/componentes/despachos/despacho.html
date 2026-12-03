@@ -5,15 +5,12 @@
                         <h1>Asignación y despacho de tarimas</h1>
                         <p>Valida el código de una tarima para confirmar su embarque.</p>
                     </div>
-                    <span class="badge disponible">Prototipo local</span>
+                    <span class="badge disponible">Datos locales</span>
                 </div>
                 <div class="dispatch-filters">
                     <div>
                         <label for="orden-cliente">Orden de cliente</label>
-                        <select id="orden-cliente">
-                            <option>PED-2026-018</option>
-                            <option>PED-2026-019</option>
-                        </select>
+                        <select id="orden-cliente"><option value="">Selecciona una orden</option></select>
                     </div>
                     <div>
                         <label for="estado-despacho">Estado</label>
@@ -26,7 +23,7 @@
                 </div>
                 <div class="dispatch-scan">
                     <label for="codigo-tarima">Código QR de la tarima</label>
-                    <input id="codigo-tarima" class="search-input" placeholder="Ej. PAL-2026-001"
+                    <input id="codigo-tarima" class="search-input" 
                         onkeydown="if(event.key==='Enter') validarTarima()">
                     <button class="btn-primary" type="button" onclick="validarTarima()">Validar tarima</button>
                     <p id="despacho-mensaje" role="status"></p>

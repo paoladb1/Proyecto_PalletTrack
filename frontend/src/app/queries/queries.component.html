@@ -21,7 +21,7 @@
         </mat-form-field>
         <mat-form-field appearance="outline">
             <mat-label>Código</mat-label>
-            <input matInput [ngModel]="code()" (ngModelChange)="code.set($event)" (keydown.enter)="query()" placeholder="PAL-2026-001" />
+            <input matInput [ngModel]="code()" (ngModelChange)="code.set($event)" (keydown.enter)="query()" />
         </mat-form-field>
         <button mat-flat-button color="primary" (click)="query()">Consultar</button>
     </div>

@@ -3,7 +3,7 @@
         <h2>Asignación y despacho de tarimas</h2>
         <p>Valida el código de una tarima para confirmar su embarque.</p>
     </div>
-    <span class="pill">Prototipo local</span>
+    <span class="pill">Operación de almacén</span>
 </section>
 <section class="dispatch-controls">
     <mat-form-field appearance="outline">
@@ -33,7 +33,7 @@
     <div class="query-tools dispatch-scan">
         <mat-form-field appearance="outline">
             <mat-label>Código QR de la tarima</mat-label>
-            <input matInput [ngModel]="code()" (ngModelChange)="setCode($event)" (keydown.enter)="validate()" placeholder="PAL-2026-001" />
+            <input matInput [ngModel]="code()" (ngModelChange)="setCode($event)" (keydown.enter)="validate()" />
         </mat-form-field>
         <button mat-flat-button color="primary" (click)="validate()">Validar tarima</button>
     </div>
@@ -55,7 +55,7 @@
             <strong>{{ pending }}</strong>
             <span>Pendientes</span>
         </div>
-        <button mat-flat-button color="primary" [disabled]="!validatedCode()" (click)="confirm()">Confirmar embarque</button>
+        <button mat-flat-button color="primary" [disabled]="!validatedCode() || saving()" (click)="confirm()">{{ saving() ? 'Confirmando...' : 'Confirmar embarque' }}</button>
     </div>
 </mat-card>
 <mat-card class="table-card">

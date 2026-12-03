@@ -57,6 +57,7 @@ export class InventoryRepository {
     const { data, error } = await this.supabase.client.auth.getSession();
     if (error) throw new Error(error.message);
     const token = data.session?.access_token;
+    const userId = data.session?.user.id;
     if (!token) throw new Error('Inicia sesión para consultar o guardar datos.');
 
     const response = await fetch(url, {
@@ -67,6 +68,9 @@ export class InventoryRepository {
         ...options.headers
       }
     });
+    const { data: latestSession, error: sessionError } = await this.supabase.client.auth.getSession();
+    if (sessionError) throw new Error(sessionError.message);
+    if (latestSession.session?.user.id !== userId) throw new Error('La sesión cambió; vuelve a intentar la operación.');
     if (response.status === 204) return undefined as T;
     const result = await response.json().catch(() => ({})) as { message?: string } & T;
     if (!response.ok) throw new Error(result.message || `La API devolvió HTTP ${response.status}.`);

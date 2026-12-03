@@ -34,8 +34,7 @@ export class ProductsComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      const products = await this.repository.list();
-      this.inventory.products.set(products);
+      await this.inventory.loadAll();
     } catch (error) {
       this.error.set(this.errorMessage(error));
     } finally {
@@ -94,8 +93,13 @@ export class ProductsComponent implements OnInit {
     this.saving.set(true);
     this.error.set('');
     try {
-      const saved = oldSku ? await this.repository.update(oldSku, value) : await this.repository.create(value);
-      this.inventory.products.update(items => oldSku ? items.map(item => item.sku === oldSku ? saved : item) : [...items, saved]);
+      if (oldSku) {
+        const saved = await this.repository.update(oldSku, value);
+        this.inventory.products.update(items => items.map(item => item.sku === oldSku ? saved : item));
+      } else {
+        const saved = await this.repository.create(value);
+        this.inventory.products.update(items => [...items, saved]);
+      }
       this.cancel();
     } catch (error) {
       this.error.set(this.errorMessage(error));
@@ -121,7 +125,7 @@ export class ProductsComponent implements OnInit {
   }
 
   private emptyProduct(): Product {
-    return { sku: '', producto: '', unidad: 'Pieza', norte: 0, centro: 0, sur: 0, activo: true };
+    return { sku: '', producto: '', unidad: '', norte: 0, centro: 0, sur: 0, activo: true };
   }
 
   private errorMessage(error: unknown): string {

@@ -23,7 +23,7 @@ export class LocationsComponent {
   cancel(): void { Object.assign(this.draft, this.emptyLocation()); this.editingCode.set(null); this.error.set(''); this.formOpen.set(false); }
   async save(): Promise<void> {
     const oldCode = this.editingCode(); const code = this.draft.codigo.trim().toLocaleUpperCase('es-MX');
-    if (!code || !this.draft.zona.trim() || !this.draft.rack.trim() || !this.draft.nivel.trim()) { this.error.set('Completa todos los campos.'); return; }
+    if (!code || !this.draft.zona.trim() || !this.draft.rack.trim() || !this.draft.nivel.trim() || !['Disponible', 'Ocupado'].includes(this.draft.estado)) { this.error.set('Completa todos los campos.'); return; }
     if (!oldCode && this.inventory.locations().some(item => item.codigo.toLocaleUpperCase('es-MX') === code)) { this.error.set('Ya existe una ubicación con ese código.'); return; }
     const value = { ...this.draft, codigo: code, zona: this.draft.zona.trim(), rack: this.draft.rack.trim(), nivel: this.draft.nivel.trim() };
     this.saving.set(true);
@@ -50,5 +50,5 @@ export class LocationsComponent {
       this.saving.set(false);
     }
   }
-  private emptyLocation(): Location { return { codigo: '', zona: '', rack: '', nivel: '', estado: 'Disponible' }; }
+  private emptyLocation(): Location { return { codigo: '', zona: '', rack: '', nivel: '', estado: '' }; }
 }

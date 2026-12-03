@@ -1,5 +1,6 @@
 ﻿import { Injectable, signal } from '@angular/core';
 import type { User } from '@supabase/supabase-js';
+import { InventoryService } from '../data/inventory.service';
 import { SupabaseService } from '../data/supabase.service';
 
 export interface UserSession { empresa: string; nombre: string; correo: string; }
@@ -15,8 +16,9 @@ export class AuthService {
   readonly user = signal<UserSession | null>(null);
   readonly initializationError = signal('');
   private initialization: Promise<void> | null = null;
+  private sessionUserId: string | null = null;
 
-  constructor(private readonly supabase: SupabaseService) {}
+  constructor(private readonly supabase: SupabaseService, private readonly inventory: InventoryService) {}
 
   get authenticated(): boolean { return this.user() !== null; }
 
@@ -37,8 +39,14 @@ export class AuthService {
     const client = this.supabase.client;
     const { data, error } = await client.auth.getSession();
     if (error) throw new Error(`No se pudo recuperar la sesiÃ³n de Supabase: ${error.message}`);
+    this.sessionUserId = data.session?.user.id ?? null;
     this.user.set(this.toSession(data.session?.user ?? null));
-    client.auth.onAuthStateChange((_event, session) => this.user.set(this.toSession(session?.user ?? null)));
+    client.auth.onAuthStateChange((_event, session) => {
+      const nextUserId = session?.user.id ?? null;
+      if (nextUserId !== this.sessionUserId) this.inventory.clear();
+      this.sessionUserId = nextUserId;
+      this.user.set(this.toSession(session?.user ?? null));
+    });
   }
 
   async login(emailValue: string, password: string, remember: boolean): Promise<string | null> {
@@ -57,7 +65,14 @@ export class AuthService {
     }
   }
 
-  async register(input: { empresa: string; nombre: string; correo: string; password: string; confirm: string; terms: boolean; inviteCode: string }): Promise<RegistrationResult> {
+  async register(input: { 
+    empresa: string; 
+    nombre: string; 
+    correo: string; 
+    password: string; 
+    confirm: string; 
+    terms: boolean; 
+    inviteCode: string }): Promise<RegistrationResult> {
     const empresa = input.empresa.trim();
     const nombre = input.nombre.trim();
     const correo = input.correo.trim().toLocaleLowerCase('es-MX');
@@ -93,7 +108,9 @@ export class AuthService {
 
   async logout(): Promise<void> {
     const { error } = await this.supabase.client.auth.signOut();
-    if (error) throw new Error(`No se pudo cerrar la sesiÃ³n: ${error.message}`);
+    if (error) throw new Error(`No se pudo cerrar la sesión: ${error.message}`);
+    this.sessionUserId = null;
+    this.inventory.clear();
     this.user.set(null);
   }
 

@@ -88,8 +88,35 @@ async function authenticate(req, res, next) {
 
 function sendError(res, error) {
     const message = error?.message || "Error al procesar la solicitud.";
-    const status = error?.status || (error?.code === "23505" ? 409 : error?.code === "42501" ? 403 : 500);
+    const badRequestCodes = new Set(["22P02", "23502", "23514", "22001"]);
+    const status = error?.status || (["23505", "P0001"].includes(error?.code) ? 409 : error?.code === "42501" ? 403 : badRequestCodes.has(error?.code) ? 400 : 500);
     res.status(status).json({ message });
+}
+
+function validateResource(name, value) {
+    const text = (...keys) => keys.every(key => typeof value[key] === "string" && value[key].trim().length > 0);
+    const optionalText = (...keys) => keys.every(key => value[key] === undefined || value[key] === null || typeof value[key] === "string");
+    if (!value || typeof value !== "object" || Array.isArray(value)) return "El cuerpo debe ser un objeto JSON.";
+    if (name === "products") {
+        if (!text("sku", "producto", "unidad")) return "SKU, producto y unidad son obligatorios.";
+        if (!["norte", "centro", "sur"].every(key => Number.isInteger(value[key]) && value[key] >= 0)) return "Las existencias deben ser enteros mayores o iguales a cero.";
+        if (typeof value.activo !== "boolean") return "El estado activo debe ser verdadero o falso.";
+    } else if (name === "locations") {
+        if (!text("codigo", "zona", "rack", "nivel")) return "Código, zona, rack y nivel son obligatorios.";
+        if (!["Disponible", "Ocupado"].includes(value.estado)) return "El estado debe ser Disponible u Ocupado.";
+    } else if (name === "dispatches") {
+        if (!text("codigo", "orden", "lote", "producto", "ubicacion")) return "Código, orden, lote, producto y ubicación son obligatorios.";
+        if (!optionalText("sku")) return "El SKU debe ser texto.";
+        if (value.almacen !== undefined && value.almacen !== null && !["norte", "centro", "sur"].includes(value.almacen)) return "El almacén no es válido.";
+    } else if (name === "movements") {
+        if (!text("fecha", "tarima", "lote", "evento", "ubicacion", "escaner")) return "Completa los campos del movimiento.";
+        if (Number.isNaN(Date.parse(value.fecha))) return "La fecha del movimiento no es válida.";
+    } else if (name === "telemetry") {
+        if (!text("escaner", "tarima", "evento", "descripcion", "fecha")) return "Completa los campos de telemetría.";
+        if (!Number.isInteger(value.bateria) || value.bateria < 0 || value.bateria > 100) return "La batería debe ser un entero entre 0 y 100.";
+        if (Number.isNaN(Date.parse(value.fecha))) return "La fecha de telemetría no es válida.";
+    }
+    return null;
 }
 
 function mapResource(resource, row) {
@@ -134,6 +161,9 @@ router.put("/company", async (req, res, next) => {
     try {
         const value = req.body ?? {};
         if (typeof value.nombre !== "string" || !value.nombre.trim()) return res.status(400).json({ message: "El nombre de la empresa es obligatorio." });
+        if (["rfc", "correo", "telefono", "direccion"].some(key => value[key] !== undefined && typeof value[key] !== "string")) {
+            return res.status(400).json({ message: "RFC, correo, teléfono y dirección deben ser texto." });
+        }
         const { data, error } = await req.db.from("companies").update({ name: value.nombre.trim(), rfc: value.rfc ?? "", correo: value.correo ?? "", telefono: value.telefono ?? "", direccion: value.direccion ?? "" }).eq("id", req.companyId).select("name,rfc,correo,telefono,direccion").single();
         if (error) throw error;
         res.json({ nombre: data.name, rfc: data.rfc ?? "", correo: data.correo ?? "", telefono: data.telefono ?? "", direccion: data.direccion ?? "" });
@@ -166,6 +196,8 @@ router.post("/:resource", async (req, res, next) => {
         const resource = resources[req.params.resource];
         if (!resource) return res.status(404).json({ message: "Recurso no encontrado." });
         const value = req.body ?? {};
+        const validationError = validateResource(req.params.resource, value);
+        if (validationError) return res.status(400).json({ message: validationError });
         const row = { ...resource.toRow(value), company_id: req.companyId };
         if (req.params.resource === "dispatches") row.estado = "Pendiente";
         const { data, error } = await req.db.from(resource.table).insert(row).select(resource.columns).single();
@@ -191,6 +223,8 @@ for (const method of ["put", "patch"]) {
                 Object.assign(merged, value);
                 Object.assign(value, merged);
             }
+            const validationError = validateResource(req.params.resource, value);
+            if (validationError) return res.status(400).json({ message: validationError });
             const row = resource.toRow(value);
             const { data, error } = await req.db.from(resource.table).update(row).eq("company_id", req.companyId).eq(resource.id, req.params.id).select(resource.columns).maybeSingle();
             if (error) throw error;

@@ -18,13 +18,16 @@ export class InventoryService {
   readonly company = signal<CompanyData>({ nombre: '', rfc: '', correo: '', telefono: '', direccion: '' });
   private loaded = false;
   private loading: Promise<void> | null = null;
+  private generation = 0;
 
   constructor(private readonly repository: InventoryRepository) {}
 
   loadAll(): Promise<void> {
     if (this.loaded) return Promise.resolve();
     if (this.loading) return this.loading;
+    const generation = this.generation;
     this.loading = this.repository.loadAll().then(snapshot => {
+      if (generation !== this.generation) return;
       this.products.set(snapshot.products);
       this.locations.set(snapshot.locations);
       this.dispatches.set(snapshot.dispatches);
@@ -33,9 +36,21 @@ export class InventoryService {
       this.company.set(snapshot.company);
       this.loaded = true;
     }).finally(() => {
-      this.loading = null;
+      if (generation === this.generation) this.loading = null;
     });
     return this.loading;
+  }
+
+  clear(): void {
+    this.generation++;
+    this.loaded = false;
+    this.loading = null;
+    this.products.set([]);
+    this.locations.set([]);
+    this.dispatches.set([]);
+    this.movements.set([]);
+    this.telemetry.set([]);
+    this.company.set({ nombre: '', rfc: '', correo: '', telefono: '', direccion: '' });
   }
 
   stock(product: Product): number {

@@ -21,7 +21,7 @@ const appSources = scriptPaths.map(scriptPath =>
     fs.readFileSync(path.join(__dirname, "..", "public", scriptPath), "utf8")
 );
 const valoresIniciales = {
-    "orden-cliente": "PED-2026-018",
+    "orden-cliente": "",
     "estado-despacho": "todos",
     "filtro-escaner": "Todos",
     "rango-tiempo": "Últimas 24 horas",
@@ -108,14 +108,14 @@ function loadApp() {
     };
 }
 
-test("initializes and renders locally stored catalog data", () => {
+test("initializes with empty catalogs when no data is stored", () => {
     const app = loadApp();
     app.run("inicializarPanel()");
 
-    assert.equal(app.run("productos.length"), 3);
-    assert.equal(app.run("ubicaciones.length"), 3);
-    assert.equal(app.elements.get("productos-total").textContent, 3);
-    assert.match(app.elements.get("productos-tabla").innerHTML, /PRO-001/);
+    assert.equal(app.run("productos.length"), 0);
+    assert.equal(app.run("ubicaciones.length"), 0);
+    assert.equal(app.elements.get("productos-total").textContent, 0);
+    assert.doesNotMatch(app.elements.get("productos-tabla").innerHTML, /PRO-001/);
     assert.ok(app.context.localStorage.getItem("pallettrack.productos.v1"));
 });
 
@@ -143,32 +143,38 @@ test("saves new products and locations to localStorage", () => {
         });
     `);
 
-    assert.equal(app.run("productos.length"), 4);
-    assert.equal(app.run("ubicaciones.length"), 4);
+    assert.equal(app.run("productos.length"), 1);
+    assert.equal(app.run("ubicaciones.length"), 1);
     assert.match(app.context.localStorage.getItem("pallettrack.productos.v1"), /PRO-004/);
     assert.match(app.context.localStorage.getItem("pallettrack.ubicaciones.v1"), /UBI-004/);
 });
 
 test("confirms a dispatch once, decrements stock, and records traceability", () => {
     const app = loadApp();
+    app.context.localStorage.setItem("pallettrack.productos.v1", JSON.stringify([
+        { sku: "SKU-TEST-001", producto: "Producto de prueba", unidad: "Pieza", norte: 1, centro: 0, sur: 0, activo: true }
+    ]));
+    app.context.localStorage.setItem("pallettrack.despachos.v1", JSON.stringify([
+        { codigo: "PAL-TEST-001", orden: "ORDEN-TEST-001", lote: "LOTE-TEST-001", sku: "SKU-TEST-001", almacen: "norte", producto: "Producto de prueba", ubicacion: "UBI-TEST-001", estado: "Pendiente" }
+    ]));
     app.run("inicializarPanel()");
     app.run(`
-        document.getElementById("codigo-tarima").value = "PAL-2026-001";
+        document.getElementById("codigo-tarima").value = "PAL-TEST-001";
         validarTarima();
     `);
 
     assert.equal(app.elements.get("confirmar-despacho").disabled, false);
     app.run("confirmarDespacho()");
-    assert.equal(app.run("despachos.find(item => item.codigo === 'PAL-2026-001').estado"), "Despachada");
-    assert.equal(app.run("productos.find(item => item.sku === 'PRO-001').norte"), 59);
+    assert.equal(app.run("despachos.find(item => item.codigo === 'PAL-TEST-001').estado"), "Despachada");
+    assert.equal(app.run("productos.find(item => item.sku === 'SKU-TEST-001').norte"), 0);
 
     app.run(`
-        document.getElementById("consulta-codigo").value = "PAL-2026-001";
+        document.getElementById("consulta-codigo").value = "PAL-TEST-001";
         consultarTrazabilidad();
         filtrarStock();
         filtrarTelemetria();
     `);
     assert.match(app.elements.get("trazabilidad-tabla").innerHTML, /Despacho/);
-    assert.match(app.elements.get("stock-tabla").innerHTML, /59/);
-    assert.match(app.elements.get("telemetria-tabla").innerHTML, /PAL-2026-001/);
+    assert.match(app.elements.get("stock-tabla").innerHTML, /0/);
+    assert.match(app.elements.get("telemetria-tabla").innerHTML, /PAL-TEST-001/);
 });

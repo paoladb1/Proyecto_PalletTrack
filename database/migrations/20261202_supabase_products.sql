@@ -190,15 +190,6 @@ BEGIN
         VALUES (v_company_id, v_new_company_code);
     END IF;
 
-    IF NOT EXISTS (
-        SELECT 1
-        FROM public."Producto"
-        WHERE sku = 'PRO-001'
-    ) THEN
-        INSERT INTO public."Producto" (sku, nombre, unidad_medida, norte, centro, sur, activo, company_id)
-        VALUES ('PRO-001', 'Tarima de madera', 'Pieza', 120, 0, 0, true, v_company_id);
-    END IF;
-
     INSERT INTO public.profiles (user_id, company_id)
     VALUES (NEW.id, v_company_id);
 
