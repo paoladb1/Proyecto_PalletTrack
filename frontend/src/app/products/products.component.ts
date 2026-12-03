@@ -8,11 +8,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
 import { InventoryService, Product } from '../data/inventory.service';
 import { InventoryRepository } from '../data/inventory.repository';
+import { MatOption } from '@angular/material/select';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatTableModule],
+  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatTableModule, MatOption],
   templateUrl: './products.component.html',
   styleUrl: './products.component.scss'
 })
