@@ -10,6 +10,23 @@ ALTER TABLE public.companies
     ADD COLUMN IF NOT EXISTS telefono text NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS direccion text NOT NULL DEFAULT '';
 
+CREATE TABLE IF NOT EXISTS public."Usuario" (
+    usuario_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    empresa_id uuid NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
+    nombre varchar NOT NULL DEFAULT '',
+    correo varchar NOT NULL DEFAULT '',
+    contraseña varchar
+);
+
+ALTER TABLE public."Usuario"
+    ADD COLUMN IF NOT EXISTS usuario_id uuid,
+    ADD COLUMN IF NOT EXISTS empresa_id uuid,
+    ADD COLUMN IF NOT EXISTS nombre varchar NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS correo varchar NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS contraseña varchar;
+
+ALTER TABLE public."Usuario" ALTER COLUMN contraseña DROP NOT NULL;
+
 CREATE TABLE IF NOT EXISTS public.profiles (
     user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     company_id uuid NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
@@ -114,6 +131,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS producto_company_sku_unique
 ALTER TABLE public.companies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.company_invites ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."Usuario" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."Producto" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."Ubicacion" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."Despacho" ENABLE ROW LEVEL SECURITY;
@@ -184,6 +202,18 @@ BEGIN
     INSERT INTO public.profiles (user_id, company_id)
     VALUES (NEW.id, v_company_id);
 
+    INSERT INTO public."Usuario" (usuario_id, empresa_id, nombre, correo)
+    VALUES (
+        NEW.id,
+        v_company_id,
+        coalesce(NEW.raw_user_meta_data ->> 'name', ''),
+        coalesce(NEW.email, '')
+    )
+    ON CONFLICT (usuario_id) DO UPDATE
+    SET empresa_id = EXCLUDED.empresa_id,
+        nombre = EXCLUDED.nombre,
+        correo = EXCLUDED.correo;
+
     RETURN NEW;
 END;
 $$;
@@ -247,6 +277,18 @@ BEGIN
     END LOOP;
 END;
 $$;
+
+INSERT INTO public."Usuario" (usuario_id, empresa_id, nombre, correo)
+SELECT u.id,
+       p.company_id,
+       coalesce(u.raw_user_meta_data ->> 'name', ''),
+       coalesce(u.email, '')
+FROM auth.users AS u
+JOIN public.profiles AS p ON p.user_id = u.id
+ON CONFLICT (usuario_id) DO UPDATE
+SET empresa_id = EXCLUDED.empresa_id,
+    nombre = EXCLUDED.nombre,
+    correo = EXCLUDED.correo;
 
 DROP POLICY IF EXISTS profiles_select_self ON public.profiles;
 CREATE POLICY profiles_select_self
@@ -422,7 +464,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON public.companies, public.profiles, public.company_invites FROM anon, authenticated;
+REVOKE ALL ON public.companies, public.profiles, public.company_invites, public."Usuario" FROM anon, authenticated;
 GRANT SELECT, UPDATE ON public.companies TO authenticated;
 GRANT SELECT ON public.profiles TO authenticated;
 REVOKE ALL ON public.company_invites FROM anon, authenticated;
