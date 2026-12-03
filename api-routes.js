@@ -1,0 +1,216 @@
+const express = require("express");
+const { createClient } = require("@supabase/supabase-js");
+
+const router = express.Router();
+
+const resources = {
+    products: {
+        table: "Producto",
+        id: "sku",
+        columns: "sku,nombre,unidad_medida,norte,centro,sur,activo",
+        toRow: value => ({
+            sku: value.sku,
+            nombre: value.producto,
+            unidad_medida: value.unidad,
+            norte: value.norte,
+            centro: value.centro,
+            sur: value.sur,
+            activo: value.activo
+        }),
+        fromRow: row => ({
+            sku: row.sku,
+            producto: row.nombre,
+            unidad: row.unidad_medida,
+            norte: row.norte,
+            centro: row.centro,
+            sur: row.sur,
+            activo: row.activo
+        })
+    },
+    locations: {
+        table: "Ubicacion",
+        id: "codigo_posicion",
+        columns: "codigo_posicion,zona,rack,nivel,estado",
+        toRow: value => ({ codigo_posicion: value.codigo, zona: value.zona, rack: value.rack, nivel: value.nivel, estado: value.estado }),
+        fromRow: row => ({ codigo: row.codigo_posicion, zona: row.zona, rack: row.rack, nivel: row.nivel, estado: row.estado })
+    },
+    dispatches: {
+        table: "Despacho",
+        id: "codigo",
+        columns: "codigo,orden,lote,sku,almacen,producto,ubicacion,estado",
+        toRow: value => ({ codigo: value.codigo, orden: value.orden, lote: value.lote, sku: value.sku ?? null, almacen: value.almacen ?? null, producto: value.producto, ubicacion: value.ubicacion, estado: value.estado }),
+        fromRow: row => ({ codigo: row.codigo, orden: row.orden, lote: row.lote, sku: row.sku ?? undefined, almacen: row.almacen ?? undefined, producto: row.producto, ubicacion: row.ubicacion, estado: row.estado })
+    },
+    movements: {
+        table: "Movimiento",
+        id: "id",
+        columns: "id,fecha,tarima,lote,evento,ubicacion,escaner",
+        toRow: value => ({ fecha: value.fecha, tarima: value.tarima, lote: value.lote, evento: value.evento, ubicacion: value.ubicacion, escaner: value.escaner }),
+        fromRow: row => ({ id: row.id, fecha: row.fecha, tarima: row.tarima, lote: row.lote, evento: row.evento, ubicacion: row.ubicacion, escaner: row.escaner })
+    },
+    telemetry: {
+        table: "Telemetria",
+        id: "id",
+        columns: "id,escaner,tarima,bateria,evento,descripcion,fecha",
+        toRow: value => ({ escaner: value.escaner, tarima: value.tarima, bateria: value.bateria, evento: value.evento, descripcion: value.descripcion, fecha: value.fecha }),
+        fromRow: row => ({ id: row.id, escaner: row.escaner, tarima: row.tarima, bateria: row.bateria, evento: row.evento, descripcion: row.descripcion, fecha: row.fecha })
+    }
+};
+
+function createUserClient(token) {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key) throw Object.assign(new Error("Supabase no está configurado en el servidor."), { status: 503 });
+    return createClient(url, key, {
+        auth: { autoRefreshToken: false, persistSession: false },
+        global: { headers: { Authorization: `Bearer ${token}` } }
+    });
+}
+
+async function authenticate(req, res, next) {
+    const token = req.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (!token) return res.status(401).json({ message: "Inicia sesión para usar la API." });
+    try {
+        const client = createUserClient(token);
+        const { data, error } = await client.auth.getUser(token);
+        if (error || !data.user) return res.status(401).json({ message: "La sesión no es válida o expiró." });
+        const { data: profile, error: profileError } = await client.from("profiles").select("company_id").eq("user_id", data.user.id).maybeSingle();
+        if (profileError) throw profileError;
+        if (!profile?.company_id) return res.status(403).json({ message: "La cuenta no tiene una empresa asignada." });
+        req.db = client;
+        req.user = data.user;
+        req.companyId = profile.company_id;
+        next();
+    } catch (error) {
+        next(error);
+    }
+}
+
+function sendError(res, error) {
+    const message = error?.message || "Error al procesar la solicitud.";
+    const status = error?.status || (error?.code === "23505" ? 409 : error?.code === "42501" ? 403 : 500);
+    res.status(status).json({ message });
+}
+
+function mapResource(resource, row) {
+    return resource.fromRow(row);
+}
+
+router.use(authenticate);
+
+router.get("/inventory", async (req, res, next) => {
+    try {
+        const requests = Object.entries(resources).map(async ([name, resource]) => {
+            const { data, error } = await req.db.from(resource.table).select(resource.columns).eq("company_id", req.companyId);
+            if (error) throw error;
+            return [name, data.map(row => mapResource(resource, row))];
+        });
+        const [entries, companyResult] = await Promise.all([
+            Promise.all(requests),
+            req.db.from("companies").select("name,rfc,correo,telefono,direccion").eq("id", req.companyId).single()
+        ]);
+        if (companyResult.error) throw companyResult.error;
+        res.json({ ...Object.fromEntries(entries), company: { nombre: companyResult.data.name, rfc: companyResult.data.rfc ?? "", correo: companyResult.data.correo ?? "", telefono: companyResult.data.telefono ?? "", direccion: companyResult.data.direccion ?? "" } });
+    } catch (error) { next(error); }
+});
+
+router.post("/dispatches/:code/confirm", async (req, res, next) => {
+    try {
+        const { error } = await req.db.rpc("confirm_dispatch", { p_codigo: req.params.code, p_fecha: new Date().toISOString() });
+        if (error) throw error;
+        res.status(204).end();
+    } catch (error) { next(error); }
+});
+
+router.get("/company", async (req, res, next) => {
+    try {
+        const { data, error } = await req.db.from("companies").select("name,rfc,correo,telefono,direccion").eq("id", req.companyId).single();
+        if (error) throw error;
+        res.json({ nombre: data.name, rfc: data.rfc ?? "", correo: data.correo ?? "", telefono: data.telefono ?? "", direccion: data.direccion ?? "" });
+    } catch (error) { next(error); }
+});
+
+router.put("/company", async (req, res, next) => {
+    try {
+        const value = req.body ?? {};
+        if (typeof value.nombre !== "string" || !value.nombre.trim()) return res.status(400).json({ message: "El nombre de la empresa es obligatorio." });
+        const { data, error } = await req.db.from("companies").update({ name: value.nombre.trim(), rfc: value.rfc ?? "", correo: value.correo ?? "", telefono: value.telefono ?? "", direccion: value.direccion ?? "" }).eq("id", req.companyId).select("name,rfc,correo,telefono,direccion").single();
+        if (error) throw error;
+        res.json({ nombre: data.name, rfc: data.rfc ?? "", correo: data.correo ?? "", telefono: data.telefono ?? "", direccion: data.direccion ?? "" });
+    } catch (error) { next(error); }
+});
+
+router.get("/:resource", async (req, res, next) => {
+    try {
+        const resource = resources[req.params.resource];
+        if (!resource) return res.status(404).json({ message: "Recurso no encontrado." });
+        const { data, error } = await req.db.from(resource.table).select(resource.columns).eq("company_id", req.companyId);
+        if (error) throw error;
+        res.json(data.map(row => mapResource(resource, row)));
+    } catch (error) { next(error); }
+});
+
+router.get("/:resource/:id", async (req, res, next) => {
+    try {
+        const resource = resources[req.params.resource];
+        if (!resource) return res.status(404).json({ message: "Recurso no encontrado." });
+        const { data, error } = await req.db.from(resource.table).select(resource.columns).eq("company_id", req.companyId).eq(resource.id, req.params.id).maybeSingle();
+        if (error) throw error;
+        if (!data) return res.status(404).json({ message: "No se encontró el registro." });
+        res.json(mapResource(resource, data));
+    } catch (error) { next(error); }
+});
+
+router.post("/:resource", async (req, res, next) => {
+    try {
+        const resource = resources[req.params.resource];
+        if (!resource) return res.status(404).json({ message: "Recurso no encontrado." });
+        const value = req.body ?? {};
+        const row = { ...resource.toRow(value), company_id: req.companyId };
+        if (req.params.resource === "dispatches") row.estado = "Pendiente";
+        const { data, error } = await req.db.from(resource.table).insert(row).select(resource.columns).single();
+        if (error) throw error;
+        res.status(201).json(mapResource(resource, data));
+    } catch (error) { next(error); }
+});
+
+for (const method of ["put", "patch"]) {
+    router[method]("/:resource/:id", async (req, res, next) => {
+        try {
+            const resource = resources[req.params.resource];
+            if (!resource) return res.status(404).json({ message: "Recurso no encontrado." });
+            const value = req.body ?? {};
+            if (req.params.resource === "dispatches" && Object.hasOwn(value, "estado")) {
+                return res.status(409).json({ message: "Confirma el despacho con POST /api/dispatches/:codigo/confirm para ajustar inventario y registrar su historial." });
+            }
+            if (method === "patch") {
+                const { data: current, error: readError } = await req.db.from(resource.table).select(resource.columns).eq("company_id", req.companyId).eq(resource.id, req.params.id).maybeSingle();
+                if (readError) throw readError;
+                if (!current) return res.status(404).json({ message: "No se encontró el registro." });
+                const merged = resource.fromRow(current);
+                Object.assign(merged, value);
+                Object.assign(value, merged);
+            }
+            const row = resource.toRow(value);
+            const { data, error } = await req.db.from(resource.table).update(row).eq("company_id", req.companyId).eq(resource.id, req.params.id).select(resource.columns).maybeSingle();
+            if (error) throw error;
+            if (!data) return res.status(404).json({ message: "No se encontró el registro." });
+            res.json(mapResource(resource, data));
+        } catch (error) { next(error); }
+    });
+}
+
+router.delete("/:resource/:id", async (req, res, next) => {
+    try {
+        const resource = resources[req.params.resource];
+        if (!resource) return res.status(404).json({ message: "Recurso no encontrado." });
+        const { data, error } = await req.db.from(resource.table).delete().eq("company_id", req.companyId).eq(resource.id, req.params.id).select(resource.id).maybeSingle();
+        if (error) throw error;
+        if (!data) return res.status(404).json({ message: "No se encontró el registro." });
+        res.status(204).end();
+    } catch (error) { next(error); }
+});
+
+router.use((error, _req, res, _next) => sendError(res, error));
+
+module.exports = router;

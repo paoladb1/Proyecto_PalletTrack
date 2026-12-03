@@ -286,6 +286,11 @@ CREATE POLICY company_products_update
     USING (company_id = public.current_company_id())
     WITH CHECK (company_id = public.current_company_id());
 
+DROP POLICY IF EXISTS company_products_delete ON public."Producto";
+CREATE POLICY company_products_delete
+    ON public."Producto" FOR DELETE TO authenticated
+    USING (company_id = public.current_company_id());
+
 DROP POLICY IF EXISTS company_locations_access ON public."Ubicacion";
 CREATE POLICY company_locations_access
     ON public."Ubicacion" FOR ALL TO authenticated
@@ -309,6 +314,11 @@ CREATE POLICY company_dispatches_guard
     ON public."Despacho" AS RESTRICTIVE FOR ALL TO public
     USING (auth.uid() IS NOT NULL AND company_id = public.current_company_id())
     WITH CHECK (auth.uid() IS NOT NULL AND company_id = public.current_company_id());
+
+DROP POLICY IF EXISTS company_dispatches_delete ON public."Despacho";
+CREATE POLICY company_dispatches_delete
+    ON public."Despacho" FOR DELETE TO authenticated
+    USING (company_id = public.current_company_id() AND estado = 'Pendiente');
 DROP POLICY IF EXISTS company_movements_select ON public."Movimiento";
 CREATE POLICY company_movements_select
     ON public."Movimiento" FOR SELECT TO authenticated
@@ -319,6 +329,17 @@ CREATE POLICY company_movements_insert
     ON public."Movimiento" FOR INSERT TO authenticated
     WITH CHECK (company_id = public.current_company_id());
 
+DROP POLICY IF EXISTS company_movements_update ON public."Movimiento";
+CREATE POLICY company_movements_update
+    ON public."Movimiento" FOR UPDATE TO authenticated
+    USING (company_id = public.current_company_id())
+    WITH CHECK (company_id = public.current_company_id());
+
+DROP POLICY IF EXISTS company_movements_delete ON public."Movimiento";
+CREATE POLICY company_movements_delete
+    ON public."Movimiento" FOR DELETE TO authenticated
+    USING (company_id = public.current_company_id());
+
 DROP POLICY IF EXISTS company_telemetry_select ON public."Telemetria";
 CREATE POLICY company_telemetry_select
     ON public."Telemetria" FOR SELECT TO authenticated
@@ -328,6 +349,17 @@ DROP POLICY IF EXISTS company_telemetry_insert ON public."Telemetria";
 CREATE POLICY company_telemetry_insert
     ON public."Telemetria" FOR INSERT TO authenticated
     WITH CHECK (company_id = public.current_company_id());
+
+DROP POLICY IF EXISTS company_telemetry_update ON public."Telemetria";
+CREATE POLICY company_telemetry_update
+    ON public."Telemetria" FOR UPDATE TO authenticated
+    USING (company_id = public.current_company_id())
+    WITH CHECK (company_id = public.current_company_id());
+
+DROP POLICY IF EXISTS company_telemetry_delete ON public."Telemetria";
+CREATE POLICY company_telemetry_delete
+    ON public."Telemetria" FOR DELETE TO authenticated
+    USING (company_id = public.current_company_id());
 
 CREATE OR REPLACE FUNCTION public.confirm_dispatch(p_codigo text, p_fecha timestamptz)
 RETURNS void
@@ -394,10 +426,10 @@ REVOKE ALL ON public.companies, public.profiles, public.company_invites FROM ano
 GRANT SELECT, UPDATE ON public.companies TO authenticated;
 GRANT SELECT ON public.profiles TO authenticated;
 REVOKE ALL ON public.company_invites FROM anon, authenticated;
-GRANT SELECT, INSERT, UPDATE ON public."Producto" TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public."Producto" TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public."Ubicacion" TO authenticated;
-GRANT SELECT, INSERT, UPDATE ON public."Despacho" TO authenticated;
-GRANT SELECT, INSERT ON public."Movimiento", public."Telemetria" TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public."Despacho" TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public."Movimiento", public."Telemetria" TO authenticated;
 REVOKE ALL ON FUNCTION public.current_company_id() FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.current_company_id() TO anon, authenticated;
 REVOKE ALL ON FUNCTION public.handle_new_auth_user() FROM public, anon, authenticated;

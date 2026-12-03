@@ -1,9 +1,11 @@
 const express = require("express");
 const path = require("path");
 const { MongoClient } = require("mongodb");
+const apiRoutes = require("./api-routes");
 const app = express();
 const PORT = process.env.PORT || 3001;
 const frontendPath = path.join(__dirname, "frontend", "dist", "frontend", "browser");
+app.use(express.json({ limit: "1mb" }));
 let mongoClient;
 let mongoConnection;
 
@@ -57,6 +59,8 @@ app.get("/api/mongo/status", async (_req, res) => {
         });
     }
 });
+
+app.use("/api", apiRoutes);
 
 app.use("/api", (_req, res) => {
     res.status(404).json({ message: "Ruta de API no encontrada." });

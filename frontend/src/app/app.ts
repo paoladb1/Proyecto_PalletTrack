@@ -31,7 +31,7 @@ import { AuthService } from './auth/auth.service';
       <main class="startup-error" role="alert">
         <h1>No se pudo iniciar PalletTrack</h1>
         <p>{{ auth.initializationError() }}</p>
-        <p>En desarrollo, inicia también el servidor API con <code>npm.cmd run start:server</code> y reinicia Angular.</p>
+        <p>En desarrollo, inicia también el servidor API con <code>npm start</code> y reinicia Angular.</p>
         <button type="button" (click)="retry()">Reintentar</button>
       </main>
     } @else {
