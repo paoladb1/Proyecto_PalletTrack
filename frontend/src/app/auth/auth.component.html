@@ -1,96 +1,39 @@
-<main class="auth-screen">
+﻿<main class="auth-screen">
   @if (!isRegister) {
     <mat-card class="auth-card">
-      <div class="auth-brand">
-        <span class="auth-mark">
-          <img src="/logo/logo.png" alt="" />
-        </span>
-        <div><strong>PalletTrack</strong><small>SISTEMA DE INVENTARIO</small></div>
-      </div>
-      <div class="auth-heading">
-        <span class="eyebrow">BIENVENIDO</span>
-        <h1>Inicia sesión</h1>
-        <p>Accede a la gestión de tu almacén.</p>
-      </div>
-
-      @if (registeredMessage) { 
-        <p class="company-message">Cuenta creada. Ya puedes iniciar sesión.</p>
-      }
+      <div class="auth-brand"><span class="auth-mark"><img src="/logo/logo.png" alt="" /></span><div><strong>PalletTrack</strong><small>SISTEMA DE INVENTARIO</small></div></div>
+      <div class="auth-heading"><span class="eyebrow">BIENVENIDO</span><h1>Inicia sesión</h1><p>Accede a la gestión de tu almacén.</p></div>
+      @if (registeredMessage) { <p class="company-message">Cuenta creada. Ya puedes iniciar sesión.</p> }
       <form (ngSubmit)="login()" class="auth-form">
-        <mat-form-field appearance="outline">
-          <mat-label>Correo electrónico</mat-label>
-          <input matInput type="email" name="email" [(ngModel)]="email" autocomplete="email" required placeholder="usuario@empresa.com" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Contraseña</mat-label>
-          <input matInput type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required />
-        </mat-form-field>
+        <label class="ui-field"><span>Correo electrónico</span><input type="email" name="email" [(ngModel)]="email" autocomplete="email" required placeholder="usuario@empresa.com" /></label>
+        <label class="ui-field"><span>Contraseña</span><input type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required /></label>
         <mat-checkbox name="remember" [(ngModel)]="remember">Recordarme en este dispositivo</mat-checkbox>
-        @if (message()) { 
-          <p class="auth-message" role="alert">{{ message() }}</p> 
-        }
+        @if (message()) { <p class="auth-message" role="alert">{{ message() }}</p> }
         <button mat-flat-button color="primary" type="submit" class="auth-submit">Iniciar sesión</button>
       </form>
-      <div class="auth-switch">¿Aún no tienes cuenta? 
-        <a mat-button routerLink="/registro">Crear cuenta</a>
-      </div>
+      <div class="auth-switch">¿Aún no tienes cuenta? <a mat-button routerLink="/registro">Crear cuenta</a></div>
       <p class="auth-footer">PalletTrack · Sistema de gestión de inventarios</p>
     </mat-card>
-
   } @else {
     <mat-card class="auth-card register-auth-card">
-      <div class="auth-brand">
-        <span class="auth-mark">
-          <img src="/logo/logo.png" alt="" />
-        </span>
-        <div><strong>PalletTrack</strong><small>SISTEMA DE INVENTARIO</small></div>
-      </div>
-      <div class="auth-heading">
-        <span class="eyebrow">NUEVA CUENTA</span>
-        <h1>Crear cuenta</h1>
-        <p>Registra tu empresa para comenzar.</p>
-      </div>
+      <div class="auth-brand"><span class="auth-mark"><img src="/logo/logo.png" alt="" /></span><div><strong>PalletTrack</strong><small>SISTEMA DE INVENTARIO</small></div></div>
+      <div class="auth-heading"><span class="eyebrow">NUEVA CUENTA</span><h1>Crear cuenta</h1><p>Registra tu empresa para comenzar.</p></div>
       <form (ngSubmit)="register()" class="auth-form">
-        <mat-form-field appearance="outline">
-          <mat-label>Empresa</mat-label>
-          <input matInput name="company" [(ngModel)]="company" autocomplete="organization" required />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Código de invitación de empresa (opcional)</mat-label>
-          <input matInput name="inviteCode" [(ngModel)]="inviteCode" autocomplete="off" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Nombre completo</mat-label>
-          <input matInput name="name" [(ngModel)]="name" autocomplete="name" required />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Correo electrónico</mat-label>
-          <input matInput type="email" name="registerEmail" [(ngModel)]="registerEmail" autocomplete="email" required />
-        </mat-form-field>
+        <label class="ui-field"><span>Empresa</span><input name="company" [(ngModel)]="company" autocomplete="organization" required /></label>
+        <label class="ui-field invite-field"><span>Código para unirte a una empresa (opcional)</span><input name="inviteCode" [(ngModel)]="inviteCode" autocomplete="off" /><small>Si estás creando una empresa nueva, deja este campo vacío.</small></label>
+        <label class="ui-field"><span>Nombre completo</span><input name="name" [(ngModel)]="name" autocomplete="name" required /></label>
+        <label class="ui-field"><span>Correo electrónico</span><input type="email" name="registerEmail" [(ngModel)]="registerEmail" autocomplete="email" required /></label>
         <div class="auth-form-row">
-          <mat-form-field appearance="outline">
-            <mat-label>Contraseña</mat-label>
-            <input matInput type="password" name="registerPassword" [(ngModel)]="registerPassword" autocomplete="new-password" required minlength="8" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Confirmar contraseña</mat-label>
-            <input matInput type="password" name="confirmation" [(ngModel)]="confirmation" autocomplete="new-password" required />
-          </mat-form-field>
+          <label class="ui-field"><span>Contraseña</span><input type="password" name="registerPassword" [(ngModel)]="registerPassword" autocomplete="new-password" required minlength="8" /></label>
+          <label class="ui-field"><span>Confirmar contraseña</span><input type="password" name="confirmation" [(ngModel)]="confirmation" autocomplete="new-password" required /></label>
         </div>
         <mat-checkbox name="terms" [(ngModel)]="terms">Acepto los términos y condiciones</mat-checkbox>
-        @if (companyInviteCode()) {
-          <p class="company-message">Comparte este código solo con integrantes de tu empresa:</p>
-          <code class="company-invite-code">{{ companyInviteCode() }}</code>
-        }
-        @if (message()) {
-          <p class="auth-message" [class.auth-success]="success()" role="status">{{ message() }}</p>
-        }
+        @if (companyInviteCode()) { <p class="company-message">Comparte este código solo con integrantes de tu empresa:</p><code class="company-invite-code">{{ companyInviteCode() }}</code> }
+        @if (message()) { <p class="auth-message" [class.auth-success]="success()" role="status">{{ message() }}</p> }
         @if (auth.authenticated) { <a mat-button routerLink="/inicio">Ir al sistema</a> }
         <button mat-flat-button color="primary" type="submit" class="auth-submit">Crear cuenta</button>
       </form>
-      <div class="auth-switch">¿Ya tienes cuenta? 
-        <a mat-button routerLink="/login">Iniciar sesión</a>
-      </div>
+      <div class="auth-switch">¿Ya tienes cuenta? <a mat-button routerLink="/login">Iniciar sesión</a></div>
       <p class="auth-footer">PalletTrack · Sistema de gestión de inventarios</p>
     </mat-card>
   }

@@ -1,40 +1,20 @@
-<section class="page-intro">
-  <div>
-    <h2>Administración</h2>
-    <p>Gestiona la información general de tu empresa.</p>
-  </div>
+﻿<section class="page-intro">
+  <div><span class="eyebrow">CONFIGURACIÓN</span><h2>Administración</h2><p>Gestiona la información general de tu empresa.</p></div>
 </section>
 <section class="company-layout">
-  <mat-card class="form-card">
+  <mat-card class="form-card company-form-card">
     <div class="panel-title">
-      <div>
-        <h3>Información de la empresa</h3>
-        <p>Actualiza los datos generales de tu organización.</p>
-      </div></div>
-      <form class="company-form" (ngSubmit)="save()"><div class="form-grid">
-        <mat-form-field appearance="outline">
-          <mat-label>Nombre de la empresa</mat-label>
-          <input matInput name="companyName" [(ngModel)]="data.nombre" required />
-        </mat-form-field><mat-form-field appearance="outline">
-          <mat-label>RFC</mat-label>
-          <input matInput name="companyRfc" [(ngModel)]="data.rfc" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Correo electrónico</mat-label>
-          <input matInput type="email" name="companyEmail" [(ngModel)]="data.correo" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Teléfono</mat-label>
-          <input matInput type="tel" name="companyPhone" [(ngModel)]="data.telefono" />
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="full-row">
-          <mat-label>Dirección</mat-label>
-          <input matInput name="companyAddress" [(ngModel)]="data.direccion" />
-        </mat-form-field>
+      <div><h3>Información de la empresa</h3><p>Actualiza los datos generales de tu organización.</p></div>
+    </div>
+    <form class="company-form" (ngSubmit)="save()">
+      <div class="form-grid">
+        <label class="ui-field"><span>Nombre de la empresa</span><input name="companyName" [(ngModel)]="data.nombre" autocomplete="organization" required /></label>
+        <label class="ui-field"><span>RFC</span><input name="companyRfc" [(ngModel)]="data.rfc" autocomplete="off" /></label>
+        <label class="ui-field"><span>Correo electrónico</span><input type="email" name="companyEmail" [(ngModel)]="data.correo" autocomplete="email" /></label>
+        <label class="ui-field"><span>Teléfono</span><input type="tel" name="companyPhone" [(ngModel)]="data.telefono" autocomplete="tel" /></label>
+        <label class="ui-field full-row"><span>Dirección</span><input name="companyAddress" [(ngModel)]="data.direccion" autocomplete="street-address" /></label>
       </div>
-      @if (message()) {
-        <p class="company-message">{{ message() }}</p>
-      }
+      @if (message()) { <p class="company-message" role="status">{{ message() }}</p> }
       <div class="form-actions">
         <button mat-button type="button" (click)="reset()">Cancelar</button>
         <button mat-flat-button color="primary" type="submit">Guardar cambios</button>
@@ -45,21 +25,9 @@
     <span class="notice-icon">AD</span>
     <h3>Seguridad y acceso</h3>
     <p>Información de la cuenta activa en este navegador.</p>
-    <div class="company-detail">
-      <span>Estado del sistema</span>
-      <strong class="online-state">Activo</strong>
-    </div>
-    <div class="company-detail">
-      <span>Tipo de cuenta</span>
-      <strong>Administrador</strong>
-    </div>
-    <div class="company-detail">
-      <span>Usuario</span>
-      <strong>{{ auth.user()?.nombre }}</strong>
-    </div>
-    <div class="company-detail">
-      <span>Correo</span>
-      <strong>{{ auth.user()?.correo }}</strong>
-    </div>
+    <div class="company-detail"><span>Estado del sistema</span><strong class="online-state">Activo</strong></div>
+    <div class="company-detail"><span>Tipo de cuenta</span><strong>Administrador</strong></div>
+    <div class="company-detail"><span>Usuario</span><strong>{{ auth.user()?.nombre }}</strong></div>
+    <div class="company-detail"><span>Correo</span><strong>{{ auth.user()?.correo }}</strong></div>
   </mat-card>
 </section>

@@ -1,4 +1,4 @@
-<section class="page-intro">
+﻿<section class="page-intro">
     <div>
         <h2>Asignación y despacho de tarimas</h2>
         <p>Valida el código de una tarima para confirmar su embarque.</p>
@@ -6,22 +6,16 @@
     <span class="pill">Operación de almacén</span>
 </section>
 <section class="dispatch-controls">
-    <mat-form-field appearance="outline">
-        <mat-label>Orden de cliente</mat-label>
-        <mat-select [ngModel]="currentOrder()" (ngModelChange)="setOrder($event)">
-            @for (order of orders(); track order) {
-                <mat-option [value]="order">{{ order }}</mat-option>
-            }
-        </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline">
-        <mat-label>Estado</mat-label>
-        <mat-select [ngModel]="status()" (ngModelChange)="status.set($event)">
-            <mat-option value="todos">Todos</mat-option>
-            <mat-option value="Pendiente">Pendiente</mat-option>
-            <mat-option value="Despachada">Despachada</mat-option>
-        </mat-select>
-    </mat-form-field>
+    <label class="ui-field"><span>Orden de cliente</span>
+        <select [ngModel]="currentOrder()" (ngModelChange)="setOrder($event)">
+            @for (order of orders(); track order) { <option [value]="order">{{ order }}</option> }
+        </select>
+    </label>
+    <label class="ui-field"><span>Estado</span>
+        <select [ngModel]="status()" (ngModelChange)="status.set($event)">
+            <option value="todos">Todos</option><option value="Pendiente">Pendiente</option><option value="Despachada">Despachada</option>
+        </select>
+    </label>
 </section>
 <mat-card class="table-card scan-panel dispatch-layout">
     <div class="panel-title">
@@ -30,11 +24,10 @@
             <p>Escribe el código o usa un lector QR conectado como teclado.</p>
         </div>
     </div>
-    <div class="query-tools dispatch-scan">
-        <mat-form-field appearance="outline">
-            <mat-label>Código QR de la tarima</mat-label>
-            <input matInput [ngModel]="code()" (ngModelChange)="setCode($event)" (keydown.enter)="validate()" />
-        </mat-form-field>
+    <div class="dispatch-scan">
+        <label class="ui-field"><span>Código QR de la tarima</span>
+            <input [ngModel]="code()" (ngModelChange)="setCode($event)" (keydown.enter)="validate()" placeholder="Escribe o escanea el código" />
+        </label>
         <button mat-flat-button color="primary" (click)="validate()">Validar tarima</button>
     </div>
     @if (message()) {

@@ -1,4 +1,4 @@
-<section class="page-intro">
+﻿<section class="page-intro">
     <div><h2>Telemetría y auditoría</h2>
         <p>Monitor de lecturas QR, escáneres y alertas recientes.</p>
     </div>
@@ -9,21 +9,9 @@
         <p>{{ filtered().length }} eventos encontrados</p>
     </div>
     <div class="query-tools telemetry-tools">
-        <mat-form-field appearance="outline">
-            <mat-label>Escáner</mat-label>
-            <mat-select [ngModel]="scanner()" (ngModelChange)="scanner.set($event)">
-                <mat-option value="Todos">Todos</mat-option>
-                <mat-option value="SCANNER-01">SCANNER-01</mat-option>
-                <mat-option value="SCANNER-02">SCANNER-02</mat-option>
-            </mat-select></mat-form-field><mat-form-field appearance="outline">
-                <mat-label>Rango</mat-label>
-                <mat-select [ngModel]="range()" (ngModelChange)="range.set($event)">
-                    <mat-option value="24h">Últimas 24 horas</mat-option>
-                    <mat-option value="7d">Últimos 7 días</mat-option>
-                    <mat-option value="all">Todo el historial</mat-option>
-                </mat-select>
-            </mat-form-field>
-        </div>
+        <label class="ui-field"><span>Escáner</span><select [ngModel]="scanner()" (ngModelChange)="scanner.set($event)"><option value="Todos">Todos</option><option value="SCANNER-01">SCANNER-01</option><option value="SCANNER-02">SCANNER-02</option></select></label>
+        <label class="ui-field"><span>Rango</span><select [ngModel]="range()" (ngModelChange)="range.set($event)"><option value="24h">Últimas 24 horas</option><option value="7d">Últimos 7 días</option><option value="all">Todo el historial</option></select></label>
+    </div>
     </div>
     <div class="table-scroll">
         <table mat-table [dataSource]="filtered()" class="data-table">

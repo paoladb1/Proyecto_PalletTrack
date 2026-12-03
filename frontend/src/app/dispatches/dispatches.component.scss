@@ -1,23 +1,17 @@
 :host { display: block; }
 
-.dispatch-controls { 
-  display: flex; 
-  gap: 12px; 
-  margin: 0 0 14px; 
-}
+.dispatch-controls { display: flex; align-items: flex-end; gap: 12px; margin: 0 0 14px; }
 
-.dispatch-controls mat-form-field { width: min(250px, 45vw); }
+.dispatch-controls .ui-field { width: min(250px, 45vw); }
 
 .dispatch-layout { margin-bottom: 16px; }
 
 .scan-panel { padding: 20px; }
 
-.dispatch-scan { 
-  align-items: flex-start;
-  margin-top: 14px; 
-}
+.dispatch-scan { display: flex; align-items: flex-end; gap: 12px; margin-top: 14px; }
 
-.dispatch-scan mat-form-field { flex: 1; }
+.dispatch-scan .ui-field { flex: 1; }
+.dispatch-scan button { min-height: 50px; padding: 0 18px; border-radius: 8px; }
 
 .dispatch-message { 
   margin: 0 0 15px; 
@@ -68,9 +62,9 @@
 
 @media (max-width: 650px) {
   .dispatch-controls { flex-direction: column; gap: 0; }
-  .dispatch-controls mat-form-field { width: 100%; }
-  .dispatch-scan { flex-direction: column; }
-  .dispatch-scan mat-form-field, .dispatch-scan button { width: 100%; }
+  .dispatch-controls .ui-field { width: 100%; }
+  .dispatch-scan { align-items: stretch; flex-direction: column; }
+  .dispatch-scan .ui-field, .dispatch-scan button { width: 100%; }
   .dispatch-confirm { align-items: stretch; flex-direction: column; }
   .dispatch-confirm > div { flex-wrap: wrap; }
   .validated-summary { grid-template-columns: 1fr; }

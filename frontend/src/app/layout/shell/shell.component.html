@@ -1,4 +1,4 @@
-<mat-sidenav-container class="shell">
+﻿<mat-sidenav-container class="shell">
   <mat-sidenav
     class="sidebar"
     [mode]="isMobile() ? 'over' : 'side'"
@@ -20,8 +20,14 @@
         </a> }
     </nav>
     <div class="sidebar-bottom">
-      <span class="status-dot"></span> Almacén conectado
-      <a href="/legacy/" (click)="closeMenu()">Interfaz anterior</a>
+      <div class="sidebar-account">
+        <span class="avatar">{{ auth.user()?.empresa?.slice(0, 2)?.toLocaleUpperCase() || 'EM' }}</span>
+        <span class="sidebar-account-copy"><strong>{{ auth.user()?.empresa || 'Empresa' }}</strong><small>{{ auth.user()?.nombre }}</small></span>
+      </div>
+      <a mat-button class="sidebar-admin" routerLink="/administracion" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()"><span class="nav-icon">AD</span><span>Administración</span></a>
+      <div class="sidebar-status"><span class="status-dot"></span><span>Almacén conectado</span></div>
+      <button mat-button type="button" class="sidebar-logout" (click)="logout()">Cerrar sesión</button>
+      <a class="legacy-link" href="/legacy/" (click)="closeMenu()">Interfaz anterior</a>
     </div>
   </mat-sidenav>
   <mat-sidenav-content class="workspace">
@@ -40,15 +46,7 @@
       <div class="eyebrow">PalletTrack / {{ title }}</div>
       <h1>{{ title }}</h1>
       </div>
-      </div><div class="account">
-        <span class="avatar">{{ auth.user()?.empresa?.slice(0, 2)?.toLocaleUpperCase() }}</span>
-        <span>
-          <strong>{{ auth.user()?.empresa }}</strong>
-          <small>{{ auth.user()?.nombre }}</small>
-        </span>
-        <button mat-button type="button" class="logout-button" (click)="logout()">Cerrar sesión</button>
-      </div>
-    </header>
+      </div></header>
     <main class="content">
       @if (loadingData()) { <p role="status">Cargando datos de la empresa…</p> }
       @if (loadError()) { <section role="alert"><p>{{ loadError() }}</p><button mat-button type="button" (click)="loadInventory()">Reintentar</button></section> }

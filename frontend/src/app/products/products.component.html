@@ -1,103 +1,148 @@
-<section class="page-intro">
-  <div>
+﻿<section class="products-intro">
+  <div class="intro-copy">
+    <span class="eyebrow">INVENTARIO</span>
     <h2>Catálogo de productos</h2>
     <p>Consulta y administra los artículos y sus existencias.</p>
   </div>
-  <button mat-flat-button color="primary" [disabled]="loading() || saving() || (!formOpen() && !!loadError())" (click)="formOpen() ? cancel() : newProduct()">
-    {{ formOpen() ? 'Cerrar formulario' : '+ Agregar producto' }}
+  <button mat-flat-button color="primary" class="add-product-button" [disabled]="loading() || saving()" (click)="formOpen() ? cancel() : newProduct()">
+    <span class="button-plus">{{ formOpen() ? '−' : '+' }}</span>{{ formOpen() ? 'Cerrar formulario' : 'Agregar producto' }}
   </button>
 </section>
 
 @if (loadError()) {
-  <p class="form-error" role="alert">
-    No se cargó el catálogo: {{ loadError() }}
-    <button mat-button [disabled]="loading()" (click)="reload()">{{ loading() ? 'Cargando...' : 'Reintentar' }}</button>
-  </p>
+  <div class="notice error-notice" role="alert">
+    <span>No se pudo cargar el catálogo: {{ loadError() }}</span>
+    <button mat-button (click)="reload()" [disabled]="loading()">Reintentar</button>
+  </div>
 }
 @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
 
-<section class="stats-grid compact-stats">
-  <mat-card class="stat-card">
-    <div class="stat-label">PRODUCTOS ACTIVOS</div>
-    <div class="stat-value">{{ loadError() ? '—' : activeCount }}</div>
-    <div class="stat-title">Productos registrados</div>
+<section class="product-metrics">
+  <mat-card class="metric-card">
+    <span class="metric-icon active-icon">P</span>
+    <div>
+      <span class="metric-label">PRODUCTOS ACTIVOS</span>
+      <strong>{{ activeCount }}</strong>
+      <span class="metric-caption">Productos registrados</span>
+    </div>
   </mat-card>
-  <mat-card class="stat-card">
-    <div class="stat-label">EXISTENCIAS</div>
-    <div class="stat-value">{{ loadError() ? '—' : (totalUnits | number) }}</div>
-    <div class="stat-title">Unidades disponibles</div>
+  <mat-card class="metric-card">
+    <span class="metric-icon stock-icon">↗</span>
+    <div>
+      <span class="metric-label">EXISTENCIAS</span>
+      <strong>{{ totalUnits | number }}</strong>
+      <span class="metric-caption">Unidades disponibles</span>
+    </div>
   </mat-card>
 </section>
 
 @if (formOpen()) {
-  <mat-card class="form-card">
-    <h3>{{ editingSku() ? 'Editar producto' : 'Nuevo producto' }}</h3>
-    <div class="form-grid">
-      <mat-form-field appearance="outline">
-        <mat-label>SKU</mat-label>
-        <input matInput [(ngModel)]="draft.sku" [disabled]="!!editingSku() || saving()" />
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Nombre del producto</mat-label>
-        <input matInput [(ngModel)]="draft.producto" [disabled]="saving()" />
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Unidad</mat-label>
-        <mat-select [(ngModel)]="draft.unidad">
-            <mat-option value="" disabled>Selecciona una unidad</mat-option>
-            <mat-option value="Kilogramos">Kilogramos</mat-option>
-            <mat-option value="Litros">Litros</mat-option>
-            <mat-option value="Libras">Libras</mat-option>
-            <mat-option value="Piezas">Piezas</mat-option>
-            <mat-option value="Toneladas">Toneladas</mat-option>
-        </mat-select>
-      </mat-form-field>
-      <div class="warehouse-editor">
-        <mat-form-field appearance="outline">
-          <mat-label>Agregar almacén</mat-label>
-          <input matInput [ngModel]="newWarehouse()" (ngModelChange)="newWarehouse.set($event)" (keydown.enter)="$event.preventDefault(); addWarehouse()" [disabled]="saving()" />
-        </mat-form-field>
-        <button mat-stroked-button type="button" [disabled]="saving()" (click)="addWarehouse()">Agregar</button>
+  <mat-card class="product-form-card">
+    <div class="form-heading">
+      <div>
+        <span class="eyebrow">{{ editingSku() ? 'ACTUALIZACIÓN' : 'ALTA DE INVENTARIO' }}</span>
+        <h3>{{ editingSku() ? 'Editar producto' : 'Nuevo producto' }}</h3>
+        <p>Completa los datos y registra las existencias por almacén.</p>
       </div>
-      @for (almacen of draft.almacenes; track almacen) {
-        <div class="warehouse-editor">
-          <mat-form-field appearance="outline">
-            <mat-label>Existencias {{ almacen }}</mat-label>
-            <input matInput type="number" min="0" step="1" [(ngModel)]="draft.existencias[almacen]" [disabled]="saving()" />
-          </mat-form-field>
-          <button mat-button type="button" [disabled]="saving()" (click)="removeWarehouse(almacen)">Quitar</button>
+      @if (editingSku()) { <span class="form-state">Editando {{ editingSku() }}</span> }
+    </div>
+
+    <section class="form-section" aria-label="Datos del producto">
+      <h4>Datos generales</h4>
+      <div class="form-grid">
+        <label class="form-control">
+          <span>SKU</span>
+          <input [(ngModel)]="draft.sku" [disabled]="!!editingSku() || saving()" autocomplete="off" placeholder="Ej. PRO-0001" />
+        </label>
+        <label class="form-control">
+          <span>Nombre del producto</span>
+          <input [(ngModel)]="draft.producto" [disabled]="saving()" autocomplete="off" placeholder="Ej. Costal" />
+        </label>
+        <label class="form-control">
+          <span>Unidad</span>
+          <select [(ngModel)]="draft.unidad" [disabled]="saving()">
+            <option value="" disabled>Selecciona una unidad</option>
+            <option value="Kilogramos">Kilogramos</option>
+            <option value="Litros">Litros</option>
+            <option value="Libras">Libras</option>
+            <option value="Piezas">Piezas</option>
+            <option value="Toneladas">Toneladas</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="warehouse-section" aria-label="Almacenes y existencias">
+      <div class="warehouse-heading">
+        <div>
+          <h4>Almacenes y existencias</h4>
+          <p>Agrega los almacenes que utiliza tu empresa y captura las unidades disponibles.</p>
+        </div>
+        <span class="warehouse-count">{{ draft.almacenes.length }} almacenes</span>
+      </div>
+      <div class="warehouse-add-row">
+        <label class="form-control">
+          <span>Nombre del almacén</span>
+          <input [ngModel]="newWarehouse()" (ngModelChange)="newWarehouse.set($event)" (keyup.enter)="addWarehouse()" [disabled]="saving()" placeholder="Ej. Almacén principal" />
+        </label>
+        <button mat-stroked-button class="add-warehouse-button" (click)="addWarehouse()" [disabled]="saving()">Agregar almacén</button>
+      </div>
+
+      @if (draft.almacenes.length) {
+        <div class="warehouse-grid">
+          @for (name of draft.almacenes; track name) {
+            <div class="warehouse-stock-card">
+              <div class="warehouse-card-heading">
+                <span class="warehouse-mark">A</span>
+                <strong [title]="name">{{ name }}</strong>
+                <button mat-button type="button" (click)="removeWarehouse(name)" [disabled]="saving()" [attr.aria-label]="'Quitar almacén ' + name">Quitar</button>
+              </div>
+              <label class="form-control stock-control">
+                <span>Existencias</span>
+                <input type="number" min="0" step="1" [ngModel]="draft.existencias[name]" (ngModelChange)="draft.existencias[name] = $event" [disabled]="saving()" />
+              </label>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="warehouse-empty">
+          <span>＋</span>
+          <p>Aún no agregas almacenes</p>
+          <small>Escribe un nombre arriba para empezar.</small>
         </div>
       }
-    </div>
-    <div class="form-actions">
-      <button mat-button [disabled]="saving()" (click)="cancel()">Cancelar</button>
-      <button mat-flat-button color="primary" [disabled]="saving()" (click)="save()">
-        {{ saving() ? 'Guardando...' : 'Guardar' }}
-      </button>
+    </section>
+
+    <div class="form-footer">
+      <span class="form-hint">Los almacenes y existencias se guardan junto con el producto.</span>
+      <div class="form-actions">
+        <button mat-button [disabled]="saving()" (click)="cancel()">Cancelar</button>
+        <button mat-flat-button color="primary" [disabled]="saving() || loading() || !!loadError()" (click)="save()">
+          {{ saving() ? 'Guardando...' : 'Guardar producto' }}
+        </button>
+      </div>
     </div>
   </mat-card>
 }
 
-<mat-card class="table-card">
-  <div class="table-heading">
+<mat-card class="product-list-card">
+  <div class="list-heading">
     <div>
+      <span class="eyebrow">CATÁLOGO</span>
       <h3>Lista de productos</h3>
-      <p>{{ loading() ? 'Cargando desde la base de datos...' : filtered().length + ' productos en el catálogo' }}</p>
+      <p>{{ loading() ? 'Cargando desde la base de datos...' : filtered().length + ' de ' + inventory.products().length + ' productos' }}</p>
     </div>
-    <mat-form-field appearance="outline" class="search-field">
-      <mat-label>Buscar producto o SKU</mat-label>
-      <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" />
-    </mat-form-field>
+    <label class="ui-field product-search"><span>Buscar producto o SKU</span><input [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Nombre o SKU" /></label>
   </div>
   <div class="table-scroll">
-    <table mat-table [dataSource]="filtered()" class="data-table">
+    <table mat-table [dataSource]="filtered()" class="product-table">
       <ng-container matColumnDef="sku">
         <th mat-header-cell *matHeaderCellDef>SKU</th>
-        <td mat-cell *matCellDef="let row"><span class="sku">{{ row.sku }}</span></td>
+        <td mat-cell *matCellDef="let row"><span class="sku-tag">{{ row.sku }}</span></td>
       </ng-container>
       <ng-container matColumnDef="producto">
         <th mat-header-cell *matHeaderCellDef>PRODUCTO</th>
-        <td mat-cell *matCellDef="let row">{{ row.producto }}</td>
+        <td mat-cell *matCellDef="let row"><span class="product-name">{{ row.producto }}</span></td>
       </ng-container>
       <ng-container matColumnDef="unidad">
         <th mat-header-cell *matHeaderCellDef>UNIDAD</th>
@@ -105,16 +150,19 @@
       </ng-container>
       <ng-container matColumnDef="stock">
         <th mat-header-cell *matHeaderCellDef>EXISTENCIAS</th>
-        <td mat-cell *matCellDef="let row">{{ inventory.stock(row) | number }}</td>
+        <td mat-cell *matCellDef="let row">
+          <span class="stock-total">{{ inventory.stock(row) | number }}</span>
+          <small class="stock-detail">unidades</small>
+        </td>
       </ng-container>
       <ng-container matColumnDef="almacenes">
         <th mat-header-cell *matHeaderCellDef>ALMACENES</th>
-        <td mat-cell *matCellDef="let row">{{ warehouseNames(row.almacenes) }}</td>
+        <td mat-cell *matCellDef="let row"><span class="warehouse-list">{{ warehouseNames(row.almacenes) }}</span></td>
       </ng-container>
       <ng-container matColumnDef="estado">
         <th mat-header-cell *matHeaderCellDef>ESTADO</th>
         <td mat-cell *matCellDef="let row">
-          <span class="pill" [class.low-stock]="row.activo === false || !inventory.stock(row)">
+          <span class="status-badge" [class.status-empty]="row.activo !== false && !inventory.stock(row)" [class.status-inactive]="row.activo === false">
             {{ row.activo === false ? 'Inactivo' : inventory.stock(row) ? 'Disponible' : 'Sin existencias' }}
           </span>
         </td>
@@ -133,7 +181,12 @@
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
       <tr class="mat-row" *matNoDataRow>
-        <td class="empty-cell" colspan="7">{{ loading() ? 'Cargando...' : 'No hay productos que coincidan.' }}</td>
+        <td class="empty-cell" colspan="7">
+          @if (loading()) { Cargando productos... }
+          @else if (loadError()) { No se pudieron cargar los productos. }
+          @else if (search()) { No hay productos que coincidan con la búsqueda. }
+          @else { Aún no hay productos registrados. }
+        </td>
       </tr>
     </table>
   </div>

@@ -76,7 +76,7 @@ export class AuthService {
     const empresa = input.empresa.trim();
     const nombre = input.nombre.trim();
     const correo = input.correo.trim().toLocaleLowerCase('es-MX');
-    const inviteCode = input.inviteCode.trim();
+    const inviteCode = input.inviteCode.trim().toLowerCase();
     if (!empresa || !nombre || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) || input.password.length < 8 || input.password !== input.confirm || !input.terms) {
       return { error: 'Revisa los datos, usa una contraseÃ±a de al menos 8 caracteres y acepta los tÃ©rminos.' };
     }
@@ -95,7 +95,12 @@ export class AuthService {
         }
       });
 
-      if (error) return { error: `No se pudo crear la cuenta: ${error.message}` };
+      if (error) {
+        if (inviteCode && error.message.toLowerCase().includes('database error saving new user')) {
+          return { error: 'No se pudo validar el código de invitación. Comprueba que pertenezca a una empresa existente; si estás creando una empresa nueva, deja ese campo vacío.' };
+        }
+        return { error: `No se pudo crear la cuenta: ${error.message}` };
+      }
       return {
         error: null,
         inviteCode: newCompanyInviteCode ?? undefined,

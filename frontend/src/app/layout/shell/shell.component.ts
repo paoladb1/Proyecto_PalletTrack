@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+﻿import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -25,7 +25,6 @@ export class ShellComponent implements OnInit {
     { path: '/despachos', label: 'Despachos QR', short: 'QR' },
     { path: '/telemetria', label: 'Telemetría y auditoría', short: 'TE' },
     { path: '/consultas', label: 'Consultas', short: 'CO' },
-    { path: '/administracion', label: 'Administración', short: 'AD' },
   ];
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly destroyRef = inject(DestroyRef);

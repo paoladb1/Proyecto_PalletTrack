@@ -1,2 +1,9 @@
 :host { display: block; }
 .trace-card, .stock-card { margin-bottom: 16px; }
+.query-tools .ui-field { width: min(220px, 32vw); }
+.query-tools button { min-height: 50px; padding: 0 18px; border-radius: 8px; }
+.stock-search { width: min(330px, 40vw); }
+@media (max-width: 650px) {
+  .query-tools { align-items: stretch; flex-direction: column; }
+  .query-tools .ui-field, .query-tools button, .stock-search { width: 100%; }
+}

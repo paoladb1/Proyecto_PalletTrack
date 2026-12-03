@@ -1,4 +1,4 @@
-<section class="page-intro">
+﻿<section class="page-intro">
     <div>
         <h2>Consultas de trazabilidad y stock</h2>
         <p>Rastrea tarimas y lotes, y consulta existencias en todos los almacenes.</p>
@@ -12,17 +12,8 @@
         </div>
     </div>
     <div class="query-tools">
-        <mat-form-field appearance="outline">
-            <mat-label>Buscar por</mat-label>
-            <mat-select [ngModel]="type()" (ngModelChange)="type.set($event)">
-                <mat-option value="tarima">Código de tarima</mat-option>
-                <mat-option value="lote">Lote</mat-option>
-            </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-            <mat-label>Código</mat-label>
-            <input matInput [ngModel]="code()" (ngModelChange)="code.set($event)" (keydown.enter)="query()" />
-        </mat-form-field>
+        <label class="ui-field"><span>Buscar por</span><select [ngModel]="type()" (ngModelChange)="type.set($event)"><option value="tarima">Código de tarima</option><option value="lote">Lote</option></select></label>
+        <label class="ui-field"><span>Código</span><input [ngModel]="code()" (ngModelChange)="code.set($event)" (keydown.enter)="query()" placeholder="Escribe el código" /></label>
         <button mat-flat-button color="primary" (click)="query()">Consultar</button>
     </div>
     <div class="table-scroll">
@@ -46,10 +37,7 @@
             <h3>Stock por almacén</h3>
             <p>Existencias de cada producto en cada almacén</p>
         </div>
-        <mat-form-field appearance="outline" class="search-field">
-            <mat-label>Buscar producto</mat-label>
-            <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" />
-        </mat-form-field>
+        <label class="ui-field stock-search"><span>Buscar producto</span><input [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Nombre o SKU" /></label>
     </div>
     <div class="table-scroll">
         <table mat-table [dataSource]="stockRows()" class="data-table">

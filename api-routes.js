@@ -1,4 +1,4 @@
-const express = require("express");
+﻿const express = require("express");
 const { createClient } = require("@supabase/supabase-js");
 
 const router = express.Router();
@@ -214,16 +214,25 @@ for (const method of ["put", "patch"]) {
             const resource = resources[req.params.resource];
             if (!resource) return res.status(404).json({ message: "Recurso no encontrado." });
             const value = req.body ?? {};
-            if (req.params.resource === "dispatches" && Object.hasOwn(value, "estado")) {
-                return res.status(409).json({ message: "Confirma el despacho con POST /api/dispatches/:codigo/confirm para ajustar inventario y registrar su historial." });
-            }
-            if (method === "patch") {
-                const { data: current, error: readError } = await req.db.from(resource.table).select(resource.columns).eq("company_id", req.companyId).eq(resource.id, req.params.id).maybeSingle();
-                if (readError) throw readError;
+            let current;
+            if (req.params.resource === "dispatches" || method === "patch") {
+                const result = await req.db.from(resource.table).select(resource.columns).eq("company_id", req.companyId).eq(resource.id, req.params.id).maybeSingle();
+                current = result.data;
+                if (result.error) throw result.error;
                 if (!current) return res.status(404).json({ message: "No se encontró el registro." });
-                const merged = resource.fromRow(current);
-                Object.assign(merged, value);
-                Object.assign(value, merged);
+                if (req.params.resource === "dispatches" && current.estado !== "Pendiente") {
+                    return res.status(409).json({ message: "No se puede modificar un despacho confirmado." });
+                }
+                if (req.params.resource === "dispatches" && Object.hasOwn(value, "estado")) {
+                    return res.status(409).json({ message: "Confirma el despacho con POST /api/dispatches/:codigo/confirm para ajustar inventario y registrar su historial." });
+                }
+                if (method === "patch") {
+                    const merged = resource.fromRow(current);
+                    Object.assign(merged, value);
+                    Object.assign(value, merged);
+                } else if (req.params.resource === "dispatches") {
+                    value.estado = current.estado;
+                }
             }
             const validationError = validateResource(req.params.resource, value);
             if (validationError) return res.status(400).json({ message: validationError });
@@ -240,6 +249,12 @@ router.delete("/:resource/:id", async (req, res, next) => {
     try {
         const resource = resources[req.params.resource];
         if (!resource) return res.status(404).json({ message: "Recurso no encontrado." });
+        if (req.params.resource === "dispatches") {
+            const { data: current, error: readError } = await req.db.from(resource.table).select(resource.columns).eq("company_id", req.companyId).eq(resource.id, req.params.id).maybeSingle();
+            if (readError) throw readError;
+            if (!current) return res.status(404).json({ message: "No se encontró el registro." });
+            if (current.estado !== "Pendiente") return res.status(409).json({ message: "No se puede eliminar un despacho confirmado." });
+        }
         const { data, error } = await req.db.from(resource.table).delete().eq("company_id", req.companyId).eq(resource.id, req.params.id).select(resource.id).maybeSingle();
         if (error) throw error;
         if (!data) return res.status(404).json({ message: "No se encontró el registro." });

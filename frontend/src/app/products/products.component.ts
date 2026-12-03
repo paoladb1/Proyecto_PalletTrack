@@ -3,9 +3,6 @@ import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { InventoryService, Product } from '../data/inventory.service';
 import { InventoryRepository } from '../data/inventory.repository';
@@ -13,7 +10,7 @@ import { InventoryRepository } from '../data/inventory.repository';
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTableModule],
+  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatTableModule],
   templateUrl: './products.component.html',
   styleUrl: './products.component.scss'
 })
@@ -58,6 +55,7 @@ export class ProductsComponent implements OnInit {
   }
 
   get activeCount(): number { return this.inventory.products().filter(item => item.activo !== false).length; }
+  get inactiveCount(): number { return this.inventory.products().filter(item => item.activo === false).length; }
   get totalUnits(): number { return this.inventory.products().filter(item => item.activo !== false).reduce((sum, item) => sum + this.inventory.stock(item), 0); }
   warehouseNames(names: string[] = []): string {
     return names.join(', ') || '—';

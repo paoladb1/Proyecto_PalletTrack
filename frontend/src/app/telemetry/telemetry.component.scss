@@ -1,5 +1,5 @@
 :host { display: block; }
-.telemetry-tools mat-form-field { width: 175px; }
+.telemetry-tools .ui-field { width: 175px; }
 .alert-card { margin-top: 16px; padding-bottom: 12px; }
 .alert-row { display: flex; align-items: flex-start; gap: 12px; padding: 15px 0; border-top: 1px solid #eff2f5; }
 .alert-mark { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; border-radius: 8px; color: #18815f; background: #e8f7f1; font-size: 9px; font-weight: 750; }
@@ -8,4 +8,4 @@
 .alert-title strong { color: #38536c; font-size: 11px; }
 .alert-title small { color: #94a1ae; font-size: 10px; }
 .alert-row p { margin: 5px 0 0; color: #8291a1; font-size: 11px; line-height: 1.5; }
-@media (max-width: 650px) { .telemetry-tools { width: 100%; }.telemetry-tools mat-form-field { width: 100%; } }
+@media (max-width: 650px) { .telemetry-tools { width: 100%; flex-direction: column; }.telemetry-tools .ui-field { width: 100%; } }

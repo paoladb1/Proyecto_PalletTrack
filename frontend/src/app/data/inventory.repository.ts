@@ -79,7 +79,20 @@ export class InventoryRepository {
       throw error;
     }
     if (response.status === 401) {
-      const { data: refreshed, error: refreshError } = await this.supabase.client.auth.refreshSession();
+      let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+      const refreshPromise = this.supabase.client.auth.refreshSession();
+      let refreshResult: Awaited<typeof refreshPromise>;
+      try {
+        refreshResult = await Promise.race([
+          refreshPromise,
+          new Promise<never>((_, reject) => {
+            refreshTimer = setTimeout(() => reject(new Error('La renovación de sesión tardó demasiado. Inicia sesión nuevamente.')), 8000);
+          })
+        ]);
+      } finally {
+        if (refreshTimer) clearTimeout(refreshTimer);
+      }
+      const { data: refreshed, error: refreshError } = refreshResult;
       if (refreshError || !refreshed.session?.access_token || refreshed.session.user.id !== userId) {
         throw new Error('La sesión expiró. Cierra sesión y vuelve a iniciar sesión.');
       }

@@ -4,8 +4,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { AuthService } from './auth.service';
 
 @Component({
@@ -14,9 +12,7 @@ import { AuthService } from './auth.service';
     FormsModule, 
     MatButtonModule, 
     MatCardModule, 
-    MatCheckboxModule, 
-    MatFormFieldModule, 
-    MatInputModule, 
+    MatCheckboxModule,
     RouterLink
   ],
   templateUrl: './auth.component.html',

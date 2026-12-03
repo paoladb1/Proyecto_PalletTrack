@@ -3,3 +3,15 @@ html, body { min-height: 100%; margin: 0; }
 body { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; background: #f5f7fa; -webkit-font-smoothing: antialiased; }
 * { box-sizing: border-box; }
 app-root { display: block; min-height: 100dvh; }
+
+.ui-field { display: grid; min-width: 0; gap: 7px; color: #52687b; font-size: 12px; font-weight: 600; }
+.ui-field > span { color: #536b80; }
+.ui-field input, .ui-field select, .ui-field textarea {
+  width: 100%; min-width: 0; height: 50px; padding: 0 14px; border: 1px solid #c7d0da;
+  border-radius: 8px; outline: none; color: #263f56; background: #fff;
+  font: 400 14px/1.4 Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.ui-field textarea { height: auto; min-height: 90px; padding: 12px 14px; resize: vertical; }
+.ui-field input:focus, .ui-field select:focus, .ui-field textarea:focus { border-color: #327eb6; box-shadow: 0 0 0 3px #327eb61c; }
+.ui-field input:disabled, .ui-field select:disabled, .ui-field textarea:disabled { color: #7d8a96; background: #f5f7f9; cursor: not-allowed; }

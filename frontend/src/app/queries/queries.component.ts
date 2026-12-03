@@ -1,15 +1,12 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { InventoryService } from '../data/inventory.service';
 
-@Component({ selector: 'app-queries', standalone: true, imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTableModule], templateUrl: './queries.component.html', styleUrl: './queries.component.scss' })
+@Component({ selector: 'app-queries', standalone: true, imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatTableModule], templateUrl: './queries.component.html', styleUrl: './queries.component.scss' })
 export class QueriesComponent {
   readonly search = signal(''); readonly code = signal(''); readonly type = signal<'tarima' | 'lote'>('tarima'); readonly requested = signal(false);
   readonly movementColumns = ['fecha', 'tarima', 'lote', 'evento', 'ubicacion', 'escaner'];
