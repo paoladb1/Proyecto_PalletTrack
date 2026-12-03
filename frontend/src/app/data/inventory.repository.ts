@@ -60,14 +60,39 @@ export class InventoryRepository {
     const userId = data.session?.user.id;
     if (!token) throw new Error('Inicia sesión para consultar o guardar datos.');
 
-    const response = await fetch(url, {
+    const send = (accessToken: string) => fetch(url, {
       ...options,
+      signal: options.signal ?? AbortSignal.timeout(15000),
       headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
         ...options.headers
       }
     });
+    let response: Response;
+    try {
+      response = await send(token);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'TimeoutError') {
+        throw new Error('La API tardó más de 15 segundos. Revisa la conexión con Supabase e inténtalo de nuevo.');
+      }
+      throw error;
+    }
+    if (response.status === 401) {
+      const { data: refreshed, error: refreshError } = await this.supabase.client.auth.refreshSession();
+      if (refreshError || !refreshed.session?.access_token || refreshed.session.user.id !== userId) {
+        throw new Error('La sesión expiró. Cierra sesión y vuelve a iniciar sesión.');
+      }
+      try {
+        response = await send(refreshed.session.access_token);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'TimeoutError') {
+          throw new Error('La API tardó más de 15 segundos. Revisa la conexión con Supabase e inténtalo de nuevo.');
+        }
+        throw error;
+      }
+      if (response.status === 401) throw new Error('La sesión sigue siendo rechazada por la API. Cierra sesión y vuelve a iniciar sesión.');
+    }
     const { data: latestSession, error: sessionError } = await this.supabase.client.auth.getSession();
     if (sessionError) throw new Error(sessionError.message);
     if (latestSession.session?.user.id !== userId) throw new Error('La sesión cambió; vuelve a intentar la operación.');
