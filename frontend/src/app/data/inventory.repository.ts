@@ -1,9 +1,10 @@
 ﻿import { Injectable } from '@angular/core';
-import type { CompanyData, Dispatch, Location, Movement, Product, Telemetry } from './inventory.service';
+import type { CompanyData, Dispatch, Location, Movement, Product, Telemetry, Warehouse } from './inventory.service';
 import { SupabaseService } from './supabase.service';
 
 export interface InventorySnapshot {
   products: Product[];
+  warehouses: Warehouse[];
   locations: Location[];
   dispatches: Dispatch[];
   movements: Movement[];
@@ -33,6 +34,14 @@ export class InventoryRepository {
 
   setActive(sku: string, active: boolean): Promise<Product> {
     return this.request<Product>(`/api/products/${encodeURIComponent(sku)}`, { method: 'PATCH', body: JSON.stringify({ activo: active }) });
+  }
+
+  createWarehouse(nombre: string): Promise<Warehouse> {
+    return this.request<Warehouse>('/api/warehouses', { method: 'POST', body: JSON.stringify({ nombre }) });
+  }
+
+  async deleteWarehouse(id: string): Promise<void> {
+    await this.request<void>(`/api/warehouses/${encodeURIComponent(id)}`, { method: 'DELETE' });
   }
 
   saveLocation(location: Location, originalCode: string | null): Promise<Location> {

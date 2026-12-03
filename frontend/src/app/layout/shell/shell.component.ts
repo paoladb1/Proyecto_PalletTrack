@@ -21,7 +21,7 @@ export class ShellComponent implements OnInit {
   readonly links = [
     { path: '/inicio', label: 'Inicio', short: 'IN' },
     { path: '/productos', label: 'Catálogo de productos', short: 'PR' },
-    { path: '/ubicaciones', label: 'Catálogo de ubicaciones', short: 'UB' },
+    { path: '/ubicaciones', label: 'Almacenes', short: 'AL' },
     { path: '/despachos', label: 'Despachos QR', short: 'QR' },
     { path: '/telemetria', label: 'Telemetría y auditoría', short: 'TE' },
     { path: '/consultas', label: 'Consultas', short: 'CO' },

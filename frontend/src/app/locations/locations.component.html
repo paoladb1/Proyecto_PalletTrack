@@ -1,138 +1,72 @@
 ﻿<section class="locations-intro">
   <div>
-    <span class="eyebrow">ALMACENAMIENTO</span>
-    <h2>Catálogo de ubicaciones</h2>
-    <p>Administra zonas, racks y posiciones del almacén.</p>
+    <span class="eyebrow">INVENTARIO</span>
+    <h2>Almacenes</h2>
+    <p>Administra tus almacenes y organiza las ubicaciones dentro de cada uno.</p>
   </div>
-  <button mat-flat-button color="primary" class="add-location-button" [disabled]="saving()" (click)="create()">
-    <span class="button-plus">+</span>Agregar ubicación
+  <button mat-flat-button color="primary" class="add-location-button" [disabled]="saving()" (click)="openWarehouseForm()">
+    <span class="button-plus">+</span>Agregar almacén
   </button>
 </section>
 
-@if (error() && !formOpen()) { <p class="form-error" role="alert">{{ error() }}</p> }
+@if (error() && !warehouseFormOpen() && !locationFormOpen()) { <p class="form-error" role="alert">{{ error() }}</p> }
 
-<section class="location-metrics" aria-label="Resumen de ubicaciones">
-  <mat-card class="location-metric">
-    <span class="location-metric-icon position-icon">U</span>
-    <div><span class="metric-label">UBICACIONES</span><strong>{{ inventory.locations().length }}</strong><span class="metric-caption">Posiciones registradas</span></div>
-  </mat-card>
-  <mat-card class="location-metric">
-    <span class="location-metric-icon zone-icon">Z</span>
-    <div><span class="metric-label">ZONAS</span><strong>{{ zones }}</strong><span class="metric-caption">Áreas de almacenamiento</span></div>
-  </mat-card>
-  <mat-card class="location-metric">
-    <span class="location-metric-icon rack-icon">R</span>
-    <div><span class="metric-label">RACKS</span><strong>{{ racks }}</strong><span class="metric-caption">Espacios registrados</span></div>
-  </mat-card>
+<section class="location-metrics" aria-label="Resumen de almacenes">
+  <mat-card class="location-metric"><span class="location-metric-icon position-icon">AL</span><div><span class="metric-label">ALMACENES</span><strong>{{ inventory.warehouses().length }}</strong><span class="metric-caption">Almacenes registrados</span></div></mat-card>
+  <mat-card class="location-metric"><span class="location-metric-icon zone-icon">UB</span><div><span class="metric-label">UBICACIONES</span><strong>{{ locationCount }}</strong><span class="metric-caption">Posiciones registradas</span></div></mat-card>
+  <mat-card class="location-metric"><span class="location-metric-icon rack-icon">OK</span><div><span class="metric-label">DISPONIBLES</span><strong>{{ availableCount }}</strong><span class="metric-caption">Ubicaciones disponibles</span></div></mat-card>
 </section>
 
-@if (formOpen()) {
-  <mat-card class="location-form-card">
-    <div class="form-heading">
-      <div>
-        <span class="eyebrow">{{ editingCode() ? 'ACTUALIZACIÓN' : 'ALTA DE UBICACIÓN' }}</span>
-        <h3>{{ editingCode() ? 'Editar ubicación' : 'Agregar ubicación' }}</h3>
-        <p>Define el código y la posición dentro del almacén.</p>
-      </div>
-      @if (editingCode()) { <span class="form-state">Editando {{ editingCode() }}</span> }
+@if (warehouseFormOpen()) {
+  <mat-card class="location-form-card warehouse-create-card">
+    <div class="form-heading"><div><span class="eyebrow">NUEVO ALMACÉN</span><h3>Agregar almacén</h3><p>Después podrás registrar sus ubicaciones.</p></div></div>
+    <div class="warehouse-create-row">
+      <label class="form-control"><span>Nombre del almacén</span><input [ngModel]="warehouseName()" (ngModelChange)="warehouseName.set($event)" (keyup.enter)="saveWarehouse()" [disabled]="saving()" placeholder="Ej. Almacén principal" /></label>
+      <div class="form-actions"><button mat-button [disabled]="saving()" (click)="cancelWarehouse()">Cancelar</button><button mat-flat-button color="primary" [disabled]="saving()" (click)="saveWarehouse()">{{ saving() ? 'Guardando...' : 'Guardar almacén' }}</button></div>
     </div>
-
-    <section class="location-form-section" aria-label="Datos de ubicación">
-      <h4>Datos generales</h4>
-      <div class="location-form-grid">
-        <label class="form-control">
-          <span>Código</span>
-          <input [(ngModel)]="draft.codigo" [disabled]="!!editingCode() || saving()" autocomplete="off" placeholder="Ej. UBI-001" />
-        </label>
-        <label class="form-control">
-          <span>Zona</span>
-          <select [(ngModel)]="draft.zona" [disabled]="saving()">
-            <option value="" disabled>Selecciona una zona</option>
-            <option value="Norte">Norte</option>
-            <option value="Centro">Centro</option>
-            <option value="Sur">Sur</option>
-          </select>
-        </label>
-        <label class="form-control">
-          <span>Rack</span>
-          <input [(ngModel)]="draft.rack" [disabled]="saving()" autocomplete="off" placeholder="Ej. 5" />
-        </label>
-        <label class="form-control">
-          <span>Nivel</span>
-          <input [(ngModel)]="draft.nivel" [disabled]="saving()" autocomplete="off" placeholder="Ej. 1" />
-        </label>
-        <label class="form-control">
-          <span>Estado</span>
-          <select [(ngModel)]="draft.estado" [disabled]="saving()">
-            <option value="" disabled>Selecciona un estado</option>
-            <option value="Disponible">Disponible</option>
-            <option value="Ocupado">Ocupado</option>
-          </select>
-        </label>
-      </div>
-    </section>
-
-    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
-    <div class="form-footer">
-      <span class="form-hint">El código identifica de forma única esta posición.</span>
-      <div class="form-actions">
-        <button mat-button [disabled]="saving()" (click)="cancel()">Cancelar</button>
-        <button mat-flat-button color="primary" [disabled]="saving()" (click)="save()">{{ saving() ? 'Guardando...' : 'Guardar ubicación' }}</button>
-      </div>
-    </div>
+    @if (error() && warehouseFormOpen()) { <p class="form-error" role="alert">{{ error() }}</p> }
   </mat-card>
 }
 
-<mat-card class="location-list-card">
-  <div class="list-heading">
-    <div>
-      <span class="eyebrow">CATÁLOGO</span>
-      <h3>Ubicaciones registradas</h3>
-      <p>{{ filtered().length }} de {{ inventory.locations().length }} posiciones</p>
-    </div>
-    <label class="location-search">
-      <span>Buscar ubicación</span>
-      <input [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Código, zona, rack o nivel" />
-    </label>
-  </div>
-  <div class="table-scroll">
-    <table mat-table [dataSource]="filtered()" class="location-table">
-      <ng-container matColumnDef="codigo">
-        <th mat-header-cell *matHeaderCellDef>CÓDIGO</th>
-        <td mat-cell *matCellDef="let row"><span class="location-code">{{ row.codigo }}</span></td>
-      </ng-container>
-      <ng-container matColumnDef="zona">
-        <th mat-header-cell *matHeaderCellDef>ZONA</th>
-        <td mat-cell *matCellDef="let row">{{ row.zona }}</td>
-      </ng-container>
-      <ng-container matColumnDef="rack">
-        <th mat-header-cell *matHeaderCellDef>RACK</th>
-        <td mat-cell *matCellDef="let row">{{ row.rack }}</td>
-      </ng-container>
-      <ng-container matColumnDef="nivel">
-        <th mat-header-cell *matHeaderCellDef>NIVEL</th>
-        <td mat-cell *matCellDef="let row">{{ row.nivel }}</td>
-      </ng-container>
-      <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef>ESTADO</th>
-        <td mat-cell *matCellDef="let row">
-          <span class="location-status" [class.status-occupied]="row.estado === 'Ocupado'">{{ row.estado }}</span>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef>ACCIONES</th>
-        <td mat-cell *matCellDef="let row">
-          <span class="location-actions">
-            <button mat-button [disabled]="saving()" (click)="edit(row)">Editar</button>
-            <button mat-button class="delete-button" [disabled]="saving()" (click)="remove(row)">Eliminar</button>
-          </span>
-        </td>
-      </ng-container>
-      <tr mat-header-row *matHeaderRowDef="columns"></tr>
-      <tr mat-row *matRowDef="let row; columns: columns"></tr>
-      <tr class="mat-row" *matNoDataRow>
-        <td class="empty-cell" colspan="6">{{ search() ? 'No hay ubicaciones que coincidan con la búsqueda.' : 'Aún no hay ubicaciones registradas.' }}</td>
-      </tr>
-    </table>
-  </div>
-</mat-card>
+<div class="warehouse-list">
+  @for (warehouse of inventory.warehouses(); track warehouse.id) {
+    <mat-card class="warehouse-card">
+      <div class="warehouse-card-heading">
+        <div class="warehouse-title-mark">AL</div>
+        <div class="warehouse-title"><span class="eyebrow">ALMACÉN</span><h3>{{ warehouse.nombre }}</h3><p>{{ locationCountFor(warehouse.id) }} ubicaciones registradas</p></div>
+        <div class="warehouse-actions">
+          <button mat-stroked-button class="add-location-inline" [disabled]="saving()" (click)="createLocation(warehouse)"><span>+</span>Agregar ubicación</button>
+          @if (locationCountFor(warehouse.id) === 0) { <button mat-button class="delete-button" [disabled]="saving()" (click)="removeWarehouse(warehouse)">Eliminar almacén</button> }
+        </div>
+      </div>
+
+      @if (locationFormOpen() && selectedWarehouseId() === warehouse.id) {
+        <section class="location-create-panel" aria-label="Agregar ubicación al almacén">
+          <div class="form-heading"><div><h4>{{ editingCode() ? 'Editar ubicación' : 'Nueva ubicación' }}</h4><p>Esta posición quedará dentro de {{ warehouse.nombre }}.</p></div></div>
+          <div class="location-form-grid">
+            <label class="form-control"><span>Código</span><input [(ngModel)]="draft.codigo" [disabled]="!!editingCode() || saving()" placeholder="Ej. UBI-001" /></label>
+            <label class="form-control"><span>Rack</span><input [(ngModel)]="draft.rack" [disabled]="saving()" placeholder="Ej. 5" /></label>
+            <label class="form-control"><span>Nivel</span><input [(ngModel)]="draft.nivel" [disabled]="saving()" placeholder="Ej. 1" /></label>
+            <label class="form-control"><span>Estado</span><select [(ngModel)]="draft.estado" [disabled]="saving()"><option value="Disponible">Disponible</option><option value="Ocupado">Ocupado</option></select></label>
+          </div>
+          @if (error() && locationFormOpen()) { <p class="form-error" role="alert">{{ error() }}</p> }
+          <div class="form-actions"><button mat-button [disabled]="saving()" (click)="cancelLocation()">Cancelar</button><button mat-flat-button color="primary" [disabled]="saving()" (click)="saveLocation()">{{ saving() ? 'Guardando...' : 'Guardar ubicación' }}</button></div>
+        </section>
+      }
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="locationsFor(warehouse.id)" class="location-table">
+          <ng-container matColumnDef="codigo"><th mat-header-cell *matHeaderCellDef>CÓDIGO</th><td mat-cell *matCellDef="let row"><span class="location-code">{{ row.codigo }}</span></td></ng-container>
+          <ng-container matColumnDef="rack"><th mat-header-cell *matHeaderCellDef>RACK</th><td mat-cell *matCellDef="let row">{{ row.rack }}</td></ng-container>
+          <ng-container matColumnDef="nivel"><th mat-header-cell *matHeaderCellDef>NIVEL</th><td mat-cell *matCellDef="let row">{{ row.nivel }}</td></ng-container>
+          <ng-container matColumnDef="estado"><th mat-header-cell *matHeaderCellDef>ESTADO</th><td mat-cell *matCellDef="let row"><span class="location-status" [class.status-occupied]="row.estado === 'Ocupado'">{{ row.estado }}</span></td></ng-container>
+          <ng-container matColumnDef="acciones"><th mat-header-cell *matHeaderCellDef>ACCIONES</th><td mat-cell *matCellDef="let row"><span class="location-actions"><button mat-button [disabled]="saving()" (click)="editLocation(row)">Editar</button><button mat-button class="delete-button" [disabled]="saving()" (click)="removeLocation(row)">Eliminar</button></span></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr><tr mat-row *matRowDef="let row; columns: columns"></tr>
+          <tr class="mat-row" *matNoDataRow><td class="empty-cell" colspan="5">{{ search() ? 'No hay ubicaciones que coincidan en este almacén.' : 'Este almacén todavía no tiene ubicaciones.' }}</td></tr>
+        </table>
+      </div>
+    </mat-card>
+  } @empty {
+    <mat-card class="warehouse-empty"><span>AL</span><h3>Aún no hay almacenes</h3><p>Agrega un almacén para comenzar a registrar ubicaciones.</p><button mat-flat-button color="primary" (click)="openWarehouseForm()">Agregar primer almacén</button></mat-card>
+  }
+</div>

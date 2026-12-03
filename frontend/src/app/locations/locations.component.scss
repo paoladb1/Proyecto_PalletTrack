@@ -1,5 +1,4 @@
 ﻿:host { display: block; color: #253b50; }
-
 .locations-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
 .locations-intro h2 { margin: 7px 0 6px; color: #173b5b; font-size: clamp(24px, 3vw, 31px); font-weight: 700; letter-spacing: -.04em; }
 .locations-intro p { margin: 0; color: #8190a0; font-size: 13px; }
@@ -9,7 +8,7 @@
 
 .location-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .location-metric { display: flex; align-items: center; gap: 14px; min-height: 100px; padding: 17px 19px; border: 1px solid #e7edf3; border-radius: 14px !important; background: #fff; box-shadow: 0 5px 18px #173b5b08 !important; }
-.location-metric-icon { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 12px; font-size: 14px; font-weight: 700; }
+.location-metric-icon { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 12px; font-size: 11px; font-weight: 700; }
 .position-icon { color: #3476a9; background: #e9f2fa; }
 .zone-icon { color: #188468; background: #e9f7f1; }
 .rack-icon { color: #a56f2c; background: #fff5e6; }
@@ -18,35 +17,41 @@
 .location-metric strong { color: #213f5a; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .metric-caption { color: #94a0ac; font-size: 11px; }
 
-.location-form-card, .location-list-card { border: 1px solid #e6ecf2; border-radius: 15px !important; background: #fff; box-shadow: 0 5px 18px #173b5b08 !important; }
-.location-form-card { margin-bottom: 18px; padding: 22px 24px 17px; }
-.form-heading, .list-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
-.form-heading { padding-bottom: 18px; border-bottom: 1px solid #edf1f5; }
-.form-heading h3, .list-heading h3 { margin: 5px 0; color: #1d3c58; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
-.form-heading p, .list-heading p { margin: 0; color: #8190a0; font-size: 12px; }
-.form-state { padding: 6px 10px; border: 1px solid #e5edf4; border-radius: 99px; color: #54738e; background: #f7fafc; font-size: 10px; font-weight: 650; white-space: nowrap; }
-.location-form-section { padding-top: 18px; }
-.location-form-section h4 { margin: 0 0 13px; color: #344e65; font-size: 12px; font-weight: 700; }
-.location-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; }
-.form-control { display: grid; min-width: 0; gap: 7px; color: #52687b; font-size: 12px; font-weight: 600; }
-.form-control > span, .location-search > span { color: #536b80; }
-.form-control input, .form-control select, .location-search input { width: 100%; min-width: 0; height: 52px; padding: 0 14px; border: 1px solid #c7d0da; border-radius: 8px; outline: none; color: #263f56; background: #fff; font: 400 14px/1.4 Inter, "Segoe UI", Roboto, Arial, sans-serif; transition: border-color .15s ease, box-shadow .15s ease; }
-.form-control input:focus, .form-control select:focus, .location-search input:focus { border-color: #327eb6; box-shadow: 0 0 0 3px #327eb61c; }
-.form-control input:disabled, .form-control select:disabled { color: #7d8a96; background: #f5f7f9; cursor: not-allowed; }
+.location-form-card, .warehouse-card { border: 1px solid #e6ecf2; border-radius: 15px !important; background: #fff; box-shadow: 0 5px 18px #173b5b08 !important; }
+.location-form-card { margin-bottom: 18px; padding: 22px 24px 19px; }
+.form-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 17px; border-bottom: 1px solid #edf1f5; }
+.form-heading h3 { margin: 5px 0; color: #1d3c58; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.form-heading p { margin: 0; color: #8190a0; font-size: 12px; }
+.warehouse-create-row { display: grid; grid-template-columns: minmax(220px, 1fr) auto; align-items: end; gap: 16px; padding-top: 18px; }
+.warehouse-create-row .form-actions { padding-bottom: 0; }
 .form-error { margin: 12px 0; color: #b84f4f; font-size: 12px; }
-.form-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 17px; padding-top: 15px; border-top: 1px solid #edf1f5; }
-.form-hint { color: #8998a6; font-size: 10px; }
-.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.warehouse-list { display: grid; gap: 16px; }
+.warehouse-card { overflow: hidden; padding: 20px 20px 0; }
+.warehouse-card-heading { display: flex; align-items: center; gap: 13px; padding-bottom: 16px; }
+.warehouse-title-mark { display: grid; width: 46px; height: 46px; flex: none; place-items: center; border-radius: 13px; color: #3476a9; background: #e9f2fa; font-size: 11px; font-weight: 750; }
+.warehouse-title { min-width: 0; flex: 1; }
+.warehouse-title h3 { margin: 3px 0; color: #1d3c58; font-size: 17px; font-weight: 700; }
+.warehouse-title p { margin: 0; color: #8190a0; font-size: 11px; }
+.warehouse-actions { display: flex; align-items: center; gap: 8px; }
+.add-location-inline { min-height: 40px; padding: 0 13px; border-color: #b9cddd; border-radius: 9px; color: #28669b; font-size: 11px; font-weight: 600; }
+.add-location-inline span { margin-right: 5px; font-size: 17px; }
+.delete-button { color: #a45558; font-size: 11px; }
+.location-create-panel { margin: 0 0 16px; padding: 17px; border: 1px solid #e6ecf2; border-radius: 12px; background: #f9fbfd; }
+.location-create-panel .form-heading { align-items: center; padding-bottom: 13px; }
+.location-create-panel .form-heading h4 { margin: 0 0 4px; color: #344e65; font-size: 14px; }
+.location-form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-top: 15px; }
+.form-control { display: grid; min-width: 0; gap: 7px; color: #52687b; font-size: 12px; font-weight: 600; }
+.form-control > span { color: #536b80; }
+.form-control input, .form-control select { width: 100%; min-width: 0; height: 48px; padding: 0 13px; border: 1px solid #c7d0da; border-radius: 8px; outline: none; color: #263f56; background: #fff; font: 400 13px/1.4 Inter, "Segoe UI", Roboto, Arial, sans-serif; transition: border-color .15s ease, box-shadow .15s ease; }
+.form-control input:focus, .form-control select:focus { border-color: #327eb6; box-shadow: 0 0 0 3px #327eb61c; }
+.form-control input:disabled, .form-control select:disabled { color: #7d8a96; background: #f5f7f9; cursor: not-allowed; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; padding-top: 13px; border-top: 1px solid #e8edf2; }
 .form-actions button { min-height: 40px; border-radius: 9px; }
 .form-actions button[mat-flat-button] { padding: 0 17px; font-weight: 650; }
-
-.location-list-card { overflow: hidden; padding: 20px 20px 0; }
-.list-heading { align-items: center; margin-bottom: 14px; }
-.list-heading h3 { margin: 4px 0; font-size: 16px; }
-.location-search { display: grid; width: min(330px, 40vw); gap: 6px; color: #8190a0; font-size: 11px; }
-.location-table { width: 100%; min-width: 700px; background: transparent; }
+.location-table { width: 100%; min-width: 620px; background: transparent; }
 .location-table th { height: 42px; border-bottom-color: #edf1f5; color: #8594a2; background: #f8fafc; font-size: 9px; font-weight: 750; letter-spacing: .1em; }
-.location-table td { height: 62px; border-bottom-color: #edf1f5; color: #52687b; font-size: 12px; }
+.location-table td { height: 58px; border-bottom-color: #edf1f5; color: #52687b; font-size: 12px; }
 .location-table tr:last-child td { border-bottom: 0; }
 .location-code { display: inline-flex; padding: 5px 8px; border: 1px solid #e3ebf2; border-radius: 7px; color: #50799a; background: #f7fafc; font-size: 10px; font-weight: 650; }
 .location-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 99px; color: #1d8064; background: #eaf7f1; font-size: 10px; font-weight: 650; white-space: nowrap; }
@@ -55,25 +60,31 @@
 .location-actions { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .location-actions button { min-width: 0; padding: 0 9px; border-radius: 7px; color: #286b9f; font-size: 11px; }
 .location-actions .delete-button { color: #a45558; }
-.empty-cell { height: 120px !important; padding: 24px; color: #8796a5; text-align: center; font-size: 12px; }
+.empty-cell { height: 100px !important; padding: 22px; color: #8796a5; text-align: center; font-size: 12px; }
+.warehouse-empty { display: grid; min-height: 230px; place-content: center; justify-items: center; padding: 24px; border: 1px dashed #d8e1e9; border-radius: 15px !important; color: #76899a; text-align: center; }
+.warehouse-empty > span { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 14px; color: #3476a9; background: #e9f2fa; font-size: 12px; font-weight: 750; }
+.warehouse-empty h3 { margin: 12px 0 4px; color: #344e65; font-size: 15px; }
+.warehouse-empty p { margin: 0 0 14px; font-size: 12px; }
 
 @media (max-width: 900px) {
   .location-metrics { gap: 10px; }
   .location-metric { padding: 15px; }
+  .location-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
 @media (max-width: 650px) {
   .locations-intro { align-items: flex-start; flex-direction: column; gap: 15px; }
   .add-location-button { width: 100%; }
   .location-metrics { grid-template-columns: 1fr; gap: 9px; }
   .location-metric { min-height: 82px; }
-  .location-form-card { padding: 17px 14px 13px; }
-  .location-form-grid { grid-template-columns: 1fr; gap: 13px; }
-  .form-heading { align-items: flex-start; }
-  .form-footer { align-items: stretch; flex-direction: column; }
-  .form-actions { width: 100%; }
+  .warehouse-create-row { grid-template-columns: 1fr; gap: 0; }
+  .warehouse-create-row .form-actions { width: 100%; }
+  .warehouse-card { padding: 15px 12px 0; }
+  .warehouse-card-heading { align-items: flex-start; flex-wrap: wrap; }
+  .warehouse-title-mark { width: 40px; height: 40px; }
+  .warehouse-title { padding-top: 2px; }
+  .warehouse-actions { width: 100%; flex-wrap: wrap; margin-left: 53px; }
+  .location-create-panel { padding: 13px; }
+  .location-form-grid { grid-template-columns: 1fr; gap: 12px; }
   .form-actions button { flex: 1; }
-  .list-heading { align-items: stretch; flex-direction: column; }
-  .location-search { width: 100%; }
-  .location-list-card { padding: 16px 12px 0; }
+  .warehouse-empty { min-height: 200px; }
 }

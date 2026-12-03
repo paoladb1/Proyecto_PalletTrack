@@ -61,22 +61,32 @@ export class ProductsComponent implements OnInit {
     return names.join(', ') || '—';
   }
 
-  addWarehouse(): void {
+  async addWarehouse(): Promise<void> {
     const input = this.newWarehouse().trim().replace(/\s+/g, ' ');
     if (!input) return;
     if (['sku', 'producto', 'total', 'estado'].includes(input.toLocaleLowerCase('es-MX'))) {
       this.error.set('Ese nombre está reservado por la tabla de existencias.');
       return;
     }
-    const existingName = this.inventory.products().flatMap(item => item.almacenes).find(item => item.toLocaleLowerCase('es-MX') === input.toLocaleLowerCase('es-MX'));
-    const name = existingName ?? input;
+    const existingName = this.inventory.warehouses().find(item => item.nombre.toLocaleLowerCase('es-MX') === input.toLocaleLowerCase('es-MX'))?.nombre;
+    let name = existingName ?? input;
     const exists = this.draft.almacenes.some(item => item.toLocaleLowerCase('es-MX') === name.toLocaleLowerCase('es-MX'));
-    if (!exists) {
+    if (exists) {
+      this.error.set('Este producto ya tiene ese almacén.');
+      return;
+    }
+    this.saving.set(true);
+    this.error.set('');
+    try {
+      if (!existingName) name = (await this.inventory.saveWarehouse(input)).nombre;
       this.draft.almacenes.push(name);
       this.draft.existencias[name] = 0;
+      this.newWarehouse.set('');
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'No se pudo registrar el almacén.');
+    } finally {
+      this.saving.set(false);
     }
-    this.newWarehouse.set('');
-    this.error.set('');
   }
 
   removeWarehouse(name: string): void {

@@ -25,12 +25,19 @@ const resources = {
             activo: row.activo
         })
     },
+    warehouses: {
+        table: "Almacen",
+        id: "id",
+        columns: "id,nombre",
+        toRow: value => ({ nombre: value.nombre.trim() }),
+        fromRow: row => ({ id: row.id, nombre: row.nombre })
+    },
     locations: {
         table: "Ubicacion",
         id: "codigo_posicion",
-        columns: "codigo_posicion,zona,rack,nivel,estado",
-        toRow: value => ({ codigo_posicion: value.codigo, zona: value.zona, rack: value.rack, nivel: value.nivel, estado: value.estado }),
-        fromRow: row => ({ codigo: row.codigo_posicion, zona: row.zona, rack: row.rack, nivel: row.nivel, estado: row.estado })
+        columns: "codigo_posicion,almacen_id,zona,rack,nivel,estado",
+        toRow: value => ({ codigo_posicion: value.codigo, almacen_id: value.almacenId, zona: value.zona, rack: value.rack, nivel: value.nivel, estado: value.estado }),
+        fromRow: row => ({ codigo: row.codigo_posicion, almacenId: row.almacen_id ?? null, zona: row.zona, rack: row.rack, nivel: row.nivel, estado: row.estado })
     },
     dispatches: {
         table: "Despacho",
@@ -103,8 +110,10 @@ function validateResource(name, value) {
         if (Object.keys(value.existencias).some(key => !value.almacenes.includes(key) || !Number.isInteger(value.existencias[key]) || value.existencias[key] < 0)) return "Cada almacén debe tener existencias enteras iguales o mayores a cero.";
         if (value.almacenes.some(warehouse => !Object.hasOwn(value.existencias, warehouse))) return "Faltan existencias para uno o más almacenes.";
         if (typeof value.activo !== "boolean") return "El estado activo debe ser verdadero o falso.";
+    } else if (name === "warehouses") {
+        if (!text("nombre") || value.nombre.trim().length > 100) return "El nombre del almacén es obligatorio y no puede superar 100 caracteres.";
     } else if (name === "locations") {
-        if (!text("codigo", "zona", "rack", "nivel")) return "Código, zona, rack y nivel son obligatorios.";
+        if (!text("codigo", "zona", "rack", "nivel") || !text("almacenId")) return "Código, almacén, rack y nivel son obligatorios.";
         if (!["Disponible", "Ocupado"].includes(value.estado)) return "El estado debe ser Disponible u Ocupado.";
     } else if (name === "dispatches") {
         if (!text("codigo", "orden", "lote", "producto", "ubicacion")) return "Código, orden, lote, producto y ubicación son obligatorios.";
@@ -254,6 +263,15 @@ router.delete("/:resource/:id", async (req, res, next) => {
             if (readError) throw readError;
             if (!current) return res.status(404).json({ message: "No se encontró el registro." });
             if (current.estado !== "Pendiente") return res.status(409).json({ message: "No se puede eliminar un despacho confirmado." });
+        }
+        if (req.params.resource === "warehouses") {
+            const { data: warehouse, error: readError } = await req.db.from(resource.table).select(resource.columns).eq("company_id", req.companyId).eq(resource.id, req.params.id).maybeSingle();
+            if (readError) throw readError;
+            if (!warehouse) return res.status(404).json({ message: "No se encontró el almacén." });
+            const { data: products, error: productsError } = await req.db.from("Producto").select("sku,almacenes").eq("company_id", req.companyId);
+            if (productsError) throw productsError;
+            const isInUse = products.some(product => (product.almacenes ?? []).some(name => name.toLocaleLowerCase("es-MX") === warehouse.nombre.toLocaleLowerCase("es-MX")));
+            if (isInUse) return res.status(409).json({ message: "No se puede eliminar un almacén que tiene productos asociados." });
         }
         const { data, error } = await req.db.from(resource.table).delete().eq("company_id", req.companyId).eq(resource.id, req.params.id).select(resource.id).maybeSingle();
         if (error) throw error;

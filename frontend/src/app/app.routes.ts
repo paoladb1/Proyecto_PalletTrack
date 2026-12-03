@@ -10,7 +10,7 @@ export const routes: Routes = [
     { path: '', pathMatch: 'full', redirectTo: 'inicio' },
     { path: 'inicio', loadComponent: () => import('./dashboard/dashboard.component').then(m => m.DashboardComponent), title: 'Inicio | PalletTrack' },
     { path: 'productos', loadComponent: () => import('./products/products.component').then(m => m.ProductsComponent), title: 'Productos | PalletTrack' },
-    { path: 'ubicaciones', loadComponent: () => import('./locations/locations.component').then(m => m.LocationsComponent), title: 'Ubicaciones | PalletTrack' },
+    { path: 'ubicaciones', loadComponent: () => import('./locations/locations.component').then(m => m.LocationsComponent), title: 'Almacenes | PalletTrack' },
     { path: 'despachos', loadComponent: () => import('./dispatches/dispatches.component').then(m => m.DispatchesComponent), title: 'Despachos | PalletTrack' },
     { path: 'consultas', loadComponent: () => import('./queries/queries.component').then(m => m.QueriesComponent), title: 'Consultas | PalletTrack' },
     { path: 'telemetria', loadComponent: () => import('./telemetry/telemetry.component').then(m => m.TelemetryComponent), title: 'Telemetría | PalletTrack' },

@@ -2,7 +2,8 @@ import { Injectable, signal } from '@angular/core';
 import { InventoryRepository } from './inventory.repository';
 
 export interface Product { sku: string; producto: string; unidad: string; almacenes: string[]; existencias: Record<string, number>; activo: boolean; }
-export interface Location { codigo: string; zona: string; rack: string; nivel: string; estado: string; }
+export interface Warehouse { id: string; nombre: string; }
+export interface Location { codigo: string; almacenId: string; zona: string; rack: string; nivel: string; estado: string; }
 export interface Dispatch { codigo: string; orden: string; lote: string; sku?: string; almacen?: string; producto: string; ubicacion: string; estado: string; }
 export interface Movement { fecha: string; tarima: string; lote: string; evento: string; ubicacion: string; escaner: string; }
 export interface Telemetry { escaner: string; tarima: string; bateria: number; evento: string; descripcion: string; fecha: string; }
@@ -11,6 +12,7 @@ export interface CompanyData { nombre: string; rfc: string; correo: string; tele
 @Injectable({ providedIn: 'root' })
 export class InventoryService {
   readonly products = signal<Product[]>([]);
+  readonly warehouses = signal<Warehouse[]>([]);
   readonly locations = signal<Location[]>([]);
   readonly dispatches = signal<Dispatch[]>([]);
   readonly movements = signal<Movement[]>([]);
@@ -29,6 +31,7 @@ export class InventoryService {
     this.loading = this.repository.loadAll().then(snapshot => {
       if (generation !== this.generation) return;
       this.products.set(snapshot.products);
+      this.warehouses.set(snapshot.warehouses ?? []);
       this.locations.set(snapshot.locations);
       this.dispatches.set(snapshot.dispatches);
       this.movements.set(snapshot.movements);
@@ -46,6 +49,7 @@ export class InventoryService {
     this.loaded = false;
     this.loading = null;
     this.products.set([]);
+    this.warehouses.set([]);
     this.locations.set([]);
     this.dispatches.set([]);
     this.movements.set([]);
@@ -62,6 +66,17 @@ export class InventoryService {
     this.locations.update(items => originalCode
       ? items.map(item => item.codigo === originalCode ? saved : item)
       : [...items, saved]);
+  }
+
+  async saveWarehouse(name: string): Promise<Warehouse> {
+    const warehouse = await this.repository.createWarehouse(name);
+    this.warehouses.update(items => [...items, warehouse]);
+    return warehouse;
+  }
+
+  async deleteWarehouse(id: string): Promise<void> {
+    await this.repository.deleteWarehouse(id);
+    this.warehouses.update(items => items.filter(item => item.id !== id));
   }
 
   async deleteLocation(code: string): Promise<void> {

@@ -14,7 +14,7 @@ Express sirve la aplicaciÃ³n Angular Material en `/`. La interfaz anterior se 
 ## Supabase
 
 1. Configura `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` en `.env`. Usa Ãºnicamente la clave publicable; nunca pongas una `service_role` en el frontend.
-2. Ejecuta en orden `database/migrations/20261202_supabase_products.sql`, `database/migrations/20261203_remove_demo_product.sql` y `database/migrations/20261204_product_warehouses.sql`, `database/migrations/20261206_dispatch_immutability.sql` y `database/migrations/20261207_product_column_types.sql` en el SQL Editor de Supabase antes de iniciar la app. La primera migraci?n amplía `Producto`, `Ubicacion` y `Despacho`, crea `Movimiento`, `Telemetria`, `Usuario` y los datos de empresa, aplica RLS por empresa y crea el RPC transaccional para confirmar despachos. La segunda elimina el producto de ejemplo de una versión anterior. La tercera migra las existencias a un mapa por producto y permite nombres de almacén dinámicos. La cuarta restringe los cambios de despachos confirmados y conserva la confirmación transaccional. La quinta convierte las columnas de almacenes y existencias a sus tipos correctos y normaliza valores anteriores.
+2. Ejecuta en orden `database/migrations/20261202_supabase_products.sql`, `database/migrations/20261203_remove_demo_product.sql` y `database/migrations/20261204_product_warehouses.sql`, `database/migrations/20261206_dispatch_immutability.sql` y `database/migrations/20261207_product_column_types.sql` y `database/migrations/20261208_auth_registration_compatibility.sql` y `database/migrations/20261209_warehouse_catalog.sql` en el SQL Editor de Supabase antes de iniciar la app. La primera migraci?n amplía `Producto`, `Ubicacion` y `Despacho`, crea `Movimiento`, `Telemetria`, `Usuario` y los datos de empresa, aplica RLS por empresa y crea el RPC transaccional para confirmar despachos. La segunda elimina el producto de ejemplo de una versión anterior. La tercera migra las existencias a un mapa por producto y permite nombres de almacén dinámicos. La cuarta restringe los cambios de despachos confirmados y conserva la confirmación transaccional. La quinta convierte las columnas de almacenes y existencias a sus tipos correctos y normaliza valores anteriores. La sexta evita que restricciones de la tabla heredada Usuario bloqueen nuevos registros. La séptima crea el catálogo de almacenes, vincula las ubicaciones existentes y permite administrar posiciones dentro de cada almacén.
 3. En Authentication â†’ URL Configuration, agrega `http://localhost:3001` y `http://localhost:4200` como URLs permitidas para desarrollo.
 4. Si no quieres solicitar confirmaciÃ³n del correo, en Authentication â†’ Sign In / Providers â†’ Email desactiva `Confirm email`. Esto aplica a todo el proyecto y permite crear cuentas con correos no verificados.
 5. Crea la primera cuenta desde la pantalla de registro. Se generarÃ¡ un cÃ³digo de invitaciÃ³n para que las demÃ¡s personas de la empresa compartan el catÃ¡logo. Las cuentas locales anteriores no se migran; deberÃ¡n registrarse en Supabase. Las cuentas creadas antes de desactivar la confirmaciÃ³n podrÃ­an seguir requiriendo que se confirme su correo.
@@ -58,6 +58,7 @@ La interfaz usa la API de Express para consultar y modificar inventario. Todas l
 | Recurso | Rutas |
 | --- | --- |
 | Productos | `GET/POST /api/products`, `GET/PUT/PATCH/DELETE /api/products/:sku` |
+| Almacenes | `GET/POST /api/warehouses`, `GET/PUT/PATCH/DELETE /api/warehouses/:id` |
 | Ubicaciones | `GET/POST /api/locations`, `GET/PUT/PATCH/DELETE /api/locations/:codigo` |
 | Despachos | `GET/POST /api/dispatches`, `GET/PUT/PATCH/DELETE /api/dispatches/:codigo` |
 | Movimientos | `GET/POST /api/movements`, `GET/PUT/PATCH/DELETE /api/movements/:id` |
@@ -68,4 +69,3 @@ La interfaz usa la API de Express para consultar y modificar inventario. Todas l
 `PUT` reemplaza los campos editables y `PATCH` modifica solo los campos enviados. Para confirmar un despacho se usa `POST /api/dispatches/:codigo/confirm`; esa operaciÃƒÂ³n actualiza existencias y registra movimiento y telemetrÃƒÂ­a mediante el RPC de Supabase. Un despacho confirmado no se puede eliminar.
 
 Aplica `database/migrations/20261202_supabase_products.sql` en Supabase para habilitar tablas, permisos y polÃƒÂ­ticas de acceso para estas rutas.
-
