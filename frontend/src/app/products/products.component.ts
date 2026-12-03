@@ -21,6 +21,7 @@ export class ProductsComponent implements OnInit {
   readonly search = signal('');
   readonly formOpen = signal(false);
   readonly error = signal('');
+  readonly loadError = signal('');
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly editingSku = signal<string | null>(null);
@@ -38,7 +39,19 @@ export class ProductsComponent implements OnInit {
     try {
       await this.inventory.loadAll();
     } catch (error) {
-      this.error.set(this.errorMessage(error));
+      this.loadError.set(this.errorMessage(error));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async reload(): Promise<void> {
+    this.loading.set(true);
+    this.loadError.set('');
+    try {
+      await this.inventory.loadAll();
+    } catch (error) {
+      this.loadError.set(this.errorMessage(error));
     } finally {
       this.loading.set(false);
     }
@@ -103,6 +116,10 @@ export class ProductsComponent implements OnInit {
   }
 
   async save(): Promise<void> {
+    if (this.loadError()) {
+      this.error.set('Reintenta cargar el catálogo antes de guardar para evitar duplicar un producto.');
+      return;
+    }
     const sku = this.draft.sku.trim().toLocaleUpperCase('es-MX');
     const name = this.draft.producto.trim();
     const unit = this.draft.unidad.trim();

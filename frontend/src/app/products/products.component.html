@@ -3,22 +3,28 @@
     <h2>Catálogo de productos</h2>
     <p>Consulta y administra los artículos y sus existencias.</p>
   </div>
-  <button mat-flat-button color="primary" [disabled]="loading() || saving()" (click)="formOpen() ? cancel() : newProduct()">
+  <button mat-flat-button color="primary" [disabled]="loading() || saving() || (!formOpen() && !!loadError())" (click)="formOpen() ? cancel() : newProduct()">
     {{ formOpen() ? 'Cerrar formulario' : '+ Agregar producto' }}
   </button>
 </section>
 
+@if (loadError()) {
+  <p class="form-error" role="alert">
+    No se cargó el catálogo: {{ loadError() }}
+    <button mat-button [disabled]="loading()" (click)="reload()">{{ loading() ? 'Cargando...' : 'Reintentar' }}</button>
+  </p>
+}
 @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
 
 <section class="stats-grid compact-stats">
   <mat-card class="stat-card">
     <div class="stat-label">PRODUCTOS ACTIVOS</div>
-    <div class="stat-value">{{ activeCount }}</div>
+    <div class="stat-value">{{ loadError() ? '—' : activeCount }}</div>
     <div class="stat-title">Productos registrados</div>
   </mat-card>
   <mat-card class="stat-card">
     <div class="stat-label">EXISTENCIAS</div>
-    <div class="stat-value">{{ totalUnits | number }}</div>
+    <div class="stat-value">{{ loadError() ? '—' : (totalUnits | number) }}</div>
     <div class="stat-title">Unidades disponibles</div>
   </mat-card>
 </section>
