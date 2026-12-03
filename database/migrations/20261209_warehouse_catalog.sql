@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS public."Almacen" (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public."Almacen"
+    ADD COLUMN IF NOT EXISTS company_id uuid REFERENCES public.companies(id) ON DELETE CASCADE;
 CREATE UNIQUE INDEX IF NOT EXISTS almacen_company_nombre_unique
     ON public."Almacen" (company_id, lower(btrim(nombre)));
 
