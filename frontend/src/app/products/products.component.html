@@ -36,6 +36,7 @@
         <input matInput [(ngModel)]="draft.producto" [disabled]="saving()" />
       </mat-form-field>
       <mat-form-field appearance="outline">
+        <mat-label>Unidad</mat-label>
         <mat-select [(ngModel)]="draft.unidad">
             <mat-option value="" disabled>Selecciona una unidad</mat-option>
             <mat-option value="Kilogramos">Kilogramos</mat-option>
