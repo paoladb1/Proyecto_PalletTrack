@@ -46,18 +46,22 @@
             <mat-option value="Toneladas">Toneladas</mat-option>
         </mat-select>
       </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Almacén Norte</mat-label>
-        <input matInput type="number" min="0" step="1" [(ngModel)]="draft.norte" [disabled]="saving()" />
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Almacén Centro</mat-label>
-        <input matInput type="number" min="0" step="1" [(ngModel)]="draft.centro" [disabled]="saving()" />
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Almacén Sur</mat-label>
-        <input matInput type="number" min="0" step="1" [(ngModel)]="draft.sur" [disabled]="saving()" />
-      </mat-form-field>
+      <div class="warehouse-editor">
+        <mat-form-field appearance="outline">
+          <mat-label>Agregar almacén</mat-label>
+          <input matInput [ngModel]="newWarehouse()" (ngModelChange)="newWarehouse.set($event)" (keydown.enter)="$event.preventDefault(); addWarehouse()" [disabled]="saving()" />
+        </mat-form-field>
+        <button mat-stroked-button type="button" [disabled]="saving()" (click)="addWarehouse()">Agregar</button>
+      </div>
+      @for (almacen of draft.almacenes; track almacen) {
+        <div class="warehouse-editor">
+          <mat-form-field appearance="outline">
+            <mat-label>Existencias {{ almacen }}</mat-label>
+            <input matInput type="number" min="0" step="1" [(ngModel)]="draft.existencias[almacen]" [disabled]="saving()" />
+          </mat-form-field>
+          <button mat-button type="button" [disabled]="saving()" (click)="removeWarehouse(almacen)">Quitar</button>
+        </div>
+      }
     </div>
     <div class="form-actions">
       <button mat-button [disabled]="saving()" (click)="cancel()">Cancelar</button>
@@ -97,6 +101,10 @@
         <th mat-header-cell *matHeaderCellDef>EXISTENCIAS</th>
         <td mat-cell *matCellDef="let row">{{ inventory.stock(row) | number }}</td>
       </ng-container>
+      <ng-container matColumnDef="almacenes">
+        <th mat-header-cell *matHeaderCellDef>ALMACENES</th>
+        <td mat-cell *matCellDef="let row">{{ warehouseNames(row.almacenes) }}</td>
+      </ng-container>
       <ng-container matColumnDef="estado">
         <th mat-header-cell *matHeaderCellDef>ESTADO</th>
         <td mat-cell *matCellDef="let row">
@@ -119,7 +127,7 @@
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
       <tr class="mat-row" *matNoDataRow>
-        <td class="empty-cell" colspan="6">{{ loading() ? 'Cargando...' : 'No hay productos que coincidan.' }}</td>
+        <td class="empty-cell" colspan="7">{{ loading() ? 'Cargando...' : 'No hay productos que coincidan.' }}</td>
       </tr>
     </table>
   </div>

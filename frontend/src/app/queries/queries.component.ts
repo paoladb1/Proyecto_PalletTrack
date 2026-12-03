@@ -13,7 +13,16 @@ import { InventoryService } from '../data/inventory.service';
 export class QueriesComponent {
   readonly search = signal(''); readonly code = signal(''); readonly type = signal<'tarima' | 'lote'>('tarima'); readonly requested = signal(false);
   readonly movementColumns = ['fecha', 'tarima', 'lote', 'evento', 'ubicacion', 'escaner'];
-  readonly stockColumns = ['sku', 'producto', 'norte', 'centro', 'sur', 'total', 'estado'];
+  readonly warehouseNames = computed(() => {
+    const seen = new Set<string>();
+    return this.inventory.products().flatMap(item => item.almacenes).filter(name => {
+      const key = name.toLocaleLowerCase('es-MX');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  });
+  readonly stockColumns = computed(() => ['sku', 'producto', ...this.warehouseNames(), 'total', 'estado']);
   readonly results = computed(() => { const value = this.code().trim().toLocaleUpperCase('es-MX'); if (!value) return []; const key = this.type(); return this.inventory.movements().filter(item => item[key].toLocaleUpperCase('es-MX') === value); });
   readonly stockRows = computed(() => { const q = this.search().trim().toLocaleLowerCase('es-MX'); return this.inventory.products().filter(item => item.activo !== false && `${item.sku} ${item.producto}`.toLocaleLowerCase('es-MX').includes(q)); });
   constructor(readonly inventory: InventoryService) {}

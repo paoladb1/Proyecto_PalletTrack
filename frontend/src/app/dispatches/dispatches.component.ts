@@ -61,7 +61,7 @@ export class DispatchesComponent {
     }
     if (item.sku && item.almacen) {
       const product = this.inventory.products().find(row => row.sku === item.sku);
-      if (!product || product.activo === false || Number(product[item.almacen] || 0) < 1) { 
+      if (!product || product.activo === false || !product.almacenes.includes(item.almacen) || Number(product.existencias[item.almacen] || 0) < 1) {
         this.message.set('No hay existencias disponibles para esta tarima.'); 
         return; 
       }

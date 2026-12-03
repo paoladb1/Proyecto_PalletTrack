@@ -27,36 +27,16 @@
     </div>
     <div class="table-scroll">
         <table mat-table [dataSource]="requested() ? results() : []" class="data-table">
-            <ng-container matColumnDef="fecha">
-                <th mat-header-cell *matHeaderCellDef>FECHA Y HORA</th>
-                <td mat-cell *matCellDef="let row">{{ formatDate(row.fecha) }}</td>
-            </ng-container>
-            <ng-container matColumnDef="tarima">
-                <th mat-header-cell *matHeaderCellDef>TARIMA</th>
-                <td mat-cell *matCellDef="let row">{{ row.tarima }}</td>
-            </ng-container>
-            <ng-container matColumnDef="lote">
-                <th mat-header-cell *matHeaderCellDef>LOTE</th>
-                <td mat-cell *matCellDef="let row">{{ row.lote }}</td>
-            </ng-container>
-            <ng-container matColumnDef="evento">
-                <th mat-header-cell *matHeaderCellDef>EVENTO</th>
-                <td mat-cell *matCellDef="let row">{{ row.evento }}</td>
-            </ng-container>
-            <ng-container matColumnDef="ubicacion">
-                <th mat-header-cell *matHeaderCellDef>UBICACIÓN</th>
-                <td mat-cell *matCellDef="let row">{{ row.ubicacion }}</td>
-            </ng-container>
-            <ng-container matColumnDef="escaner">
-                <th mat-header-cell *matHeaderCellDef>ESCÁNER</th>
-                <td mat-cell *matCellDef="let row">{{ row.escaner }}</td>
-            </ng-container>
+            <ng-container matColumnDef="fecha"><th mat-header-cell *matHeaderCellDef>FECHA Y HORA</th><td mat-cell *matCellDef="let row">{{ formatDate(row.fecha) }}</td></ng-container>
+            <ng-container matColumnDef="tarima"><th mat-header-cell *matHeaderCellDef>TARIMA</th><td mat-cell *matCellDef="let row">{{ row.tarima }}</td></ng-container>
+            <ng-container matColumnDef="lote"><th mat-header-cell *matHeaderCellDef>LOTE</th><td mat-cell *matCellDef="let row">{{ row.lote }}</td></ng-container>
+            <ng-container matColumnDef="evento"><th mat-header-cell *matHeaderCellDef>EVENTO</th><td mat-cell *matCellDef="let row">{{ row.evento }}</td></ng-container>
+            <ng-container matColumnDef="ubicacion"><th mat-header-cell *matHeaderCellDef>UBICACIÓN</th><td mat-cell *matCellDef="let row">{{ row.ubicacion }}</td></ng-container>
+            <ng-container matColumnDef="escaner"><th mat-header-cell *matHeaderCellDef>ESCÁNER</th><td mat-cell *matCellDef="let row">{{ row.escaner }}</td></ng-container>
             <tr mat-header-row *matHeaderRowDef="movementColumns"></tr>
             <tr mat-row *matRowDef="let row; columns: movementColumns"></tr>
         </table>
-        @if (requested() && !results().length) {
-            <div class="table-empty">{{ code().trim() ? 'Verifica el código e intenta de nuevo.' : 'Escribe un código para consultar movimientos.' }}</div>
-        }
+        @if (requested() && !results().length) { <div class="table-empty">{{ code().trim() ? 'Verifica el código e intenta de nuevo.' : 'Escribe un código para consultar movimientos.' }}</div> }
     </div>
 </mat-card>
 
@@ -66,4 +46,26 @@
             <h3>Stock por almacén</h3>
             <p>Existencias de cada producto en cada almacén</p>
         </div>
-
+        <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Buscar producto</mat-label>
+            <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" />
+        </mat-form-field>
+    </div>
+    <div class="table-scroll">
+        <table mat-table [dataSource]="stockRows()" class="data-table">
+            <ng-container matColumnDef="sku"><th mat-header-cell *matHeaderCellDef>SKU</th><td mat-cell *matCellDef="let row">{{ row.sku }}</td></ng-container>
+            <ng-container matColumnDef="producto"><th mat-header-cell *matHeaderCellDef>PRODUCTO</th><td mat-cell *matCellDef="let row">{{ row.producto }}</td></ng-container>
+            @for (warehouse of warehouseNames(); track warehouse) {
+                <ng-container [matColumnDef]="warehouse">
+                    <th mat-header-cell *matHeaderCellDef>{{ warehouse }}</th>
+                    <td mat-cell *matCellDef="let row">{{ (row.existencias[warehouse] || 0) | number }}</td>
+                </ng-container>
+            }
+            <ng-container matColumnDef="total"><th mat-header-cell *matHeaderCellDef>TOTAL</th><td mat-cell *matCellDef="let row">{{ inventory.stock(row) | number }}</td></ng-container>
+            <ng-container matColumnDef="estado"><th mat-header-cell *matHeaderCellDef>ESTADO</th><td mat-cell *matCellDef="let row">{{ inventory.stock(row) ? 'Disponible' : 'Sin existencias' }}</td></ng-container>
+            <tr mat-header-row *matHeaderRowDef="stockColumns()"></tr>
+            <tr mat-row *matRowDef="let row; columns: stockColumns()"></tr>
+        </table>
+        @if (!stockRows().length) { <div class="table-empty">No hay productos para mostrar.</div> }
+    </div>
+</mat-card>

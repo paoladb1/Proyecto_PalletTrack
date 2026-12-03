@@ -7,23 +7,21 @@ const resources = {
     products: {
         table: "Producto",
         id: "sku",
-        columns: "sku,nombre,unidad_medida,norte,centro,sur,activo",
+        columns: "sku,nombre,unidad_medida,almacenes,existencias,activo",
         toRow: value => ({
             sku: value.sku,
             nombre: value.producto,
             unidad_medida: value.unidad,
-            norte: value.norte,
-            centro: value.centro,
-            sur: value.sur,
+            almacenes: value.almacenes,
+            existencias: value.existencias,
             activo: value.activo
         }),
         fromRow: row => ({
             sku: row.sku,
             producto: row.nombre,
             unidad: row.unidad_medida,
-            norte: row.norte,
-            centro: row.centro,
-            sur: row.sur,
+            almacenes: row.almacenes ?? [],
+            existencias: row.existencias ?? {},
             activo: row.activo
         })
     },
@@ -99,7 +97,11 @@ function validateResource(name, value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return "El cuerpo debe ser un objeto JSON.";
     if (name === "products") {
         if (!text("sku", "producto", "unidad")) return "SKU, producto y unidad son obligatorios.";
-        if (!["norte", "centro", "sur"].every(key => Number.isInteger(value[key]) && value[key] >= 0)) return "Las existencias deben ser enteros mayores o iguales a cero.";
+        if (!Array.isArray(value.almacenes) || value.almacenes.some(warehouse => typeof warehouse !== "string" || !warehouse.trim() || warehouse.length > 80)) return "Agrega nombres de almacén válidos (hasta 80 caracteres).";
+        if (new Set(value.almacenes.map(warehouse => warehouse.trim().toLocaleLowerCase("es-MX"))).size !== value.almacenes.length) return "No repitas almacenes.";
+        if (!value.existencias || typeof value.existencias !== "object" || Array.isArray(value.existencias)) return "Las existencias por almacén no son válidas.";
+        if (Object.keys(value.existencias).some(key => !value.almacenes.includes(key) || !Number.isInteger(value.existencias[key]) || value.existencias[key] < 0)) return "Cada almacén debe tener existencias enteras iguales o mayores a cero.";
+        if (value.almacenes.some(warehouse => !Object.hasOwn(value.existencias, warehouse))) return "Faltan existencias para uno o más almacenes.";
         if (typeof value.activo !== "boolean") return "El estado activo debe ser verdadero o falso.";
     } else if (name === "locations") {
         if (!text("codigo", "zona", "rack", "nivel")) return "Código, zona, rack y nivel son obligatorios.";
@@ -107,7 +109,7 @@ function validateResource(name, value) {
     } else if (name === "dispatches") {
         if (!text("codigo", "orden", "lote", "producto", "ubicacion")) return "Código, orden, lote, producto y ubicación son obligatorios.";
         if (!optionalText("sku")) return "El SKU debe ser texto.";
-        if (value.almacen !== undefined && value.almacen !== null && !["norte", "centro", "sur"].includes(value.almacen)) return "El almacén no es válido.";
+        if (value.almacen !== undefined && value.almacen !== null && (typeof value.almacen !== "string" || !value.almacen.trim() || value.almacen.length > 80)) return "El almacén no es válido.";
     } else if (name === "movements") {
         if (!text("fecha", "tarima", "lote", "evento", "ubicacion", "escaner")) return "Completa los campos del movimiento.";
         if (Number.isNaN(Date.parse(value.fecha))) return "La fecha del movimiento no es válida.";

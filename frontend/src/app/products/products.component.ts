@@ -24,11 +24,12 @@ export class ProductsComponent implements OnInit {
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly editingSku = signal<string | null>(null);
-  readonly columns = ['sku', 'producto', 'unidad', 'stock', 'estado', 'acciones'];
+  readonly newWarehouse = signal('');
+  readonly columns = ['sku', 'producto', 'unidad', 'stock', 'almacenes', 'estado', 'acciones'];
   readonly draft: Product = this.emptyProduct();
   readonly filtered = computed(() => {
     const query = this.search().trim().toLocaleLowerCase('es-MX');
-    return this.inventory.products().filter(item => `${item.sku} ${item.producto} ${item.unidad}`.toLocaleLowerCase('es-MX').includes(query));
+    return this.inventory.products().filter(item => `${item.sku} ${item.producto} ${item.unidad} ${item.almacenes?.join(' ') || ''} `.toLocaleLowerCase('es-MX').includes(query));
   });
 
   constructor(readonly inventory: InventoryService, private readonly repository: InventoryRepository) {}
@@ -45,16 +46,49 @@ export class ProductsComponent implements OnInit {
 
   get activeCount(): number { return this.inventory.products().filter(item => item.activo !== false).length; }
   get totalUnits(): number { return this.inventory.products().filter(item => item.activo !== false).reduce((sum, item) => sum + this.inventory.stock(item), 0); }
+  warehouseNames(names: string[] = []): string {
+    return names.join(', ') || '—';
+  }
+
+  addWarehouse(): void {
+    const input = this.newWarehouse().trim().replace(/\s+/g, ' ');
+    if (!input) return;
+    if (['sku', 'producto', 'total', 'estado'].includes(input.toLocaleLowerCase('es-MX'))) {
+      this.error.set('Ese nombre está reservado por la tabla de existencias.');
+      return;
+    }
+    const existingName = this.inventory.products().flatMap(item => item.almacenes).find(item => item.toLocaleLowerCase('es-MX') === input.toLocaleLowerCase('es-MX'));
+    const name = existingName ?? input;
+    const exists = this.draft.almacenes.some(item => item.toLocaleLowerCase('es-MX') === name.toLocaleLowerCase('es-MX'));
+    if (!exists) {
+      this.draft.almacenes.push(name);
+      this.draft.existencias[name] = 0;
+    }
+    this.newWarehouse.set('');
+    this.error.set('');
+  }
+
+  removeWarehouse(name: string): void {
+    if ((this.draft.existencias[name] ?? 0) > 0) {
+      this.error.set('Primero mueve o ajusta las existencias de este almacén a cero.');
+      return;
+    }
+    this.draft.almacenes = this.draft.almacenes.filter(item => item !== name);
+    delete this.draft.existencias[name];
+    this.error.set('');
+  }
 
   newProduct(): void {
     Object.assign(this.draft, this.emptyProduct());
+    this.newWarehouse.set('');
     this.editingSku.set(null);
     this.error.set('');
     this.formOpen.set(true);
   }
 
   edit(product: Product): void {
-    Object.assign(this.draft, product);
+    Object.assign(this.draft, product, { almacenes: [...(product.almacenes ?? [])], existencias: { ...(product.existencias ?? {}) } });
+    this.newWarehouse.set('');
     this.editingSku.set(product.sku);
     this.error.set('');
     this.formOpen.set(true);
@@ -64,6 +98,7 @@ export class ProductsComponent implements OnInit {
     this.formOpen.set(false);
     this.error.set('');
     this.editingSku.set(null);
+    this.newWarehouse.set('');
     Object.assign(this.draft, this.emptyProduct());
   }
 
@@ -73,8 +108,8 @@ export class ProductsComponent implements OnInit {
     const unit = this.draft.unidad.trim();
     if (!sku || !name || !unit) { this.error.set('Completa el SKU, nombre y unidad.'); return; }
 
-    const quantities = [this.draft.norte, this.draft.centro, this.draft.sur].map(Number);
-    if (quantities.some(value => !Number.isInteger(value) || value < 0)) { this.error.set('Las existencias deben ser enteros iguales o mayores a cero.'); return; }
+    const existencias = Object.fromEntries(this.draft.almacenes.map(name => [name, Number(this.draft.existencias[name] ?? 0)]));
+    if (Object.values(existencias).some(value => !Number.isInteger(value) || value < 0)) { this.error.set('Las existencias deben ser enteros iguales o mayores a cero.'); return; }
 
     const oldSku = this.editingSku();
     if (this.inventory.products().some(item => item.sku.toLocaleUpperCase() === sku && item.sku !== oldSku)) { this.error.set('Ya existe un producto con ese SKU.'); return; }
@@ -85,9 +120,8 @@ export class ProductsComponent implements OnInit {
       sku,
       producto: name,
       unidad: unit,
-      norte: quantities[0],
-      centro: quantities[1],
-      sur: quantities[2],
+      existencias,
+      almacenes: [...this.draft.almacenes],
       activo: previous?.activo ?? true
     };
 
@@ -126,7 +160,7 @@ export class ProductsComponent implements OnInit {
   }
 
   private emptyProduct(): Product {
-    return { sku: '', producto: '', unidad: '', norte: 0, centro: 0, sur: 0, activo: true };
+    return { sku: '', producto: '', unidad: '', almacenes: [], existencias: {}, activo: true };
   }
 
   private errorMessage(error: unknown): string {

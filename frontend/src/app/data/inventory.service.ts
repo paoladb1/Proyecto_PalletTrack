@@ -1,9 +1,9 @@
 import { Injectable, signal } from '@angular/core';
 import { InventoryRepository } from './inventory.repository';
 
-export interface Product { sku: string; producto: string; unidad: string; norte: number; centro: number; sur: number; activo: boolean; }
+export interface Product { sku: string; producto: string; unidad: string; almacenes: string[]; existencias: Record<string, number>; activo: boolean; }
 export interface Location { codigo: string; zona: string; rack: string; nivel: string; estado: string; }
-export interface Dispatch { codigo: string; orden: string; lote: string; sku?: string; almacen?: 'norte' | 'centro' | 'sur'; producto: string; ubicacion: string; estado: string; }
+export interface Dispatch { codigo: string; orden: string; lote: string; sku?: string; almacen?: string; producto: string; ubicacion: string; estado: string; }
 export interface Movement { fecha: string; tarima: string; lote: string; evento: string; ubicacion: string; escaner: string; }
 export interface Telemetry { escaner: string; tarima: string; bateria: number; evento: string; descripcion: string; fecha: string; }
 export interface CompanyData { nombre: string; rfc: string; correo: string; telefono: string; direccion: string; }
@@ -54,7 +54,7 @@ export class InventoryService {
   }
 
   stock(product: Product): number {
-    return product.norte + product.centro + product.sur;
+    return product.almacenes.reduce((sum, name) => sum + (product.existencias[name] ?? 0), 0);
   }
 
   async saveLocation(location: Location, originalCode: string | null): Promise<void> {
@@ -75,7 +75,7 @@ export class InventoryService {
     this.dispatches.update(items => items.map(item => item.codigo === dispatch.codigo ? { ...item, estado: 'Despachada' } : item));
     if (dispatch.sku && dispatch.almacen) {
       this.products.update(items => items.map(item => item.sku === dispatch.sku
-        ? { ...item, [dispatch.almacen!]: item[dispatch.almacen!] - 1 }
+        ? { ...item, existencias: { ...item.existencias, [dispatch.almacen!]: item.existencias[dispatch.almacen!] - 1 } }
         : item));
     }
     this.movements.update(items => [{

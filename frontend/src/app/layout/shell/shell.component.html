@@ -13,8 +13,11 @@
     </a>
     <div class="nav-heading">MENÚ PRINCIPAL</div>
     <nav id="primary-navigation" aria-label="Navegación principal">
-      @for (link of links; track link.path) { <a mat-button class="nav-item" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()"><span class="nav-icon">{{ link.short }}</span>
-        <span>{{ link.label }}</span></a> }
+      @for (link of links; track link.path) { 
+        <a mat-button class="nav-item" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+          <span class="nav-icon">{{ link.short }}</span>
+          <span>{{ link.label }}</span>
+        </a> }
     </nav>
     <div class="sidebar-bottom">
       <span class="status-dot"></span> Almacén conectado
