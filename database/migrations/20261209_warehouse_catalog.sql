@@ -14,13 +14,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS almacen_company_nombre_unique
 ALTER TABLE public."Ubicacion"
     ADD COLUMN IF NOT EXISTS almacen_id uuid REFERENCES public."Almacen"(id) ON DELETE RESTRICT;
 
--- Preserve current zones as warehouse names for rows already assigned to a company.
-INSERT INTO public."Almacen" (company_id, nombre)
-SELECT DISTINCT company_id, btrim(zona)
-FROM public."Ubicacion"
-WHERE company_id IS NOT NULL AND nullif(btrim(zona), '') IS NOT NULL
-ON CONFLICT DO NOTHING;
-
 -- Keep existing product stock warehouse names in the shared catalog as well.
 INSERT INTO public."Almacen" (company_id, nombre)
 SELECT DISTINCT product.company_id, btrim(warehouses.name)
@@ -28,13 +21,6 @@ FROM public."Producto" AS product
 CROSS JOIN LATERAL unnest(product.almacenes) AS warehouses(name)
 WHERE product.company_id IS NOT NULL AND nullif(btrim(warehouses.name), '') IS NOT NULL
 ON CONFLICT DO NOTHING;
-
-UPDATE public."Ubicacion" AS location
-SET almacen_id = warehouse.id
-FROM public."Almacen" AS warehouse
-WHERE location.almacen_id IS NULL
-  AND location.company_id = warehouse.company_id
-  AND lower(btrim(location.zona)) = lower(btrim(warehouse.nombre));
 
 ALTER TABLE public."Almacen" ENABLE ROW LEVEL SECURITY;
 

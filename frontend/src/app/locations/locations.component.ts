@@ -27,7 +27,7 @@ export class LocationsComponent {
   readonly filteredLocations = computed(() => {
     const query = this.search().trim().toLocaleLowerCase('es-MX');
     return this.inventory.locations().filter(location => {
-      const warehouse = this.inventory.warehouses().find(item => item.id === location.almacenId)?.nombre ?? location.zona;
+      const warehouse = this.inventory.warehouses().find(item => item.id === location.almacenId)?.nombre ?? '';
       return `${location.codigo} ${warehouse} ${location.rack} ${location.nivel}`.toLocaleLowerCase('es-MX').includes(query);
     });
   });
@@ -100,7 +100,7 @@ export class LocationsComponent {
   }
 
   createLocation(warehouse: Warehouse): void {
-    Object.assign(this.draft, this.emptyLocation(), { almacenId: warehouse.id, zona: warehouse.nombre });
+    Object.assign(this.draft, this.emptyLocation(), { almacenId: warehouse.id });
     this.selectedWarehouseId.set(warehouse.id);
     this.editingCode.set(null);
     this.error.set('');
@@ -137,7 +137,7 @@ export class LocationsComponent {
       this.error.set('Ya existe una ubicación con ese código.');
       return;
     }
-    const value: Location = { ...this.draft, codigo, almacenId: warehouse.id, zona: warehouse.nombre, rack, nivel };
+    const value: Location = { ...this.draft, codigo, almacenId: warehouse.id, rack, nivel };
     this.saving.set(true);
     this.error.set('');
     try {
@@ -165,6 +165,6 @@ export class LocationsComponent {
   }
 
   private emptyLocation(): Location {
-    return { codigo: '', almacenId: '', zona: '', rack: '', nivel: '', estado: 'Disponible' };
+    return { codigo: '', almacenId: '', rack: '', nivel: '', estado: 'Disponible' };
   }
 }

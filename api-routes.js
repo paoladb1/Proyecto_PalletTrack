@@ -35,9 +35,9 @@ const resources = {
     locations: {
         table: "Ubicacion",
         id: "codigo_posicion",
-        columns: "codigo_posicion,almacen_id,zona,rack,nivel,estado",
-        toRow: value => ({ codigo_posicion: value.codigo, almacen_id: value.almacenId, zona: value.zona, rack: value.rack, nivel: value.nivel, estado: value.estado }),
-        fromRow: row => ({ codigo: row.codigo_posicion, almacenId: row.almacen_id ?? null, zona: row.zona, rack: row.rack, nivel: row.nivel, estado: row.estado })
+        columns: "codigo_posicion,almacen_id,rack,nivel,estado",
+        toRow: value => ({ codigo_posicion: value.codigo, almacen_id: value.almacenId, rack: value.rack, nivel: value.nivel, estado: value.estado }),
+        fromRow: row => ({ codigo: row.codigo_posicion, almacenId: row.almacen_id ?? null, rack: row.rack, nivel: row.nivel, estado: row.estado })
     },
     dispatches: {
         table: "Despacho",
@@ -113,7 +113,7 @@ function validateResource(name, value) {
     } else if (name === "warehouses") {
         if (!text("nombre") || value.nombre.trim().length > 100) return "El nombre del almacén es obligatorio y no puede superar 100 caracteres.";
     } else if (name === "locations") {
-        if (!text("codigo", "zona", "rack", "nivel") || !text("almacenId")) return "Código, almacén, rack y nivel son obligatorios.";
+        if (!text("codigo", "rack", "nivel", "almacenId")) return "Código, almacén, rack y nivel son obligatorios.";
         if (!["Disponible", "Ocupado"].includes(value.estado)) return "El estado debe ser Disponible u Ocupado.";
     } else if (name === "dispatches") {
         if (!text("codigo", "orden", "lote", "producto", "ubicacion")) return "Código, orden, lote, producto y ubicación son obligatorios.";

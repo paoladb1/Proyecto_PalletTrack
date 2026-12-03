@@ -1,9 +1,9 @@
-import { Injectable, signal } from '@angular/core';
+﻿import { Injectable, signal } from '@angular/core';
 import { InventoryRepository } from './inventory.repository';
 
 export interface Product { sku: string; producto: string; unidad: string; almacenes: string[]; existencias: Record<string, number>; activo: boolean; }
 export interface Warehouse { id: string; nombre: string; }
-export interface Location { codigo: string; almacenId: string; zona: string; rack: string; nivel: string; estado: string; }
+export interface Location { codigo: string; almacenId: string; rack: string; nivel: string; estado: string; }
 export interface Dispatch { codigo: string; orden: string; lote: string; sku?: string; almacen?: string; producto: string; ubicacion: string; estado: string; }
 export interface Movement { fecha: string; tarima: string; lote: string; evento: string; ubicacion: string; escaner: string; }
 export interface Telemetry { escaner: string; tarima: string; bateria: number; evento: string; descripcion: string; fecha: string; }
