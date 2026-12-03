@@ -1,4 +1,65 @@
-<section class="page-intro"><div><h2>Administración</h2><p>Gestiona la información general de tu empresa.</p></div></section>
-<section class="company-layout"><mat-card class="form-card"><div class="panel-title"><div><h3>Información de la empresa</h3><p>Actualiza los datos generales de tu organización.</p></div></div><form class="company-form" (ngSubmit)="save()"><div class="form-grid"><mat-form-field appearance="outline"><mat-label>Nombre de la empresa</mat-label><input matInput name="companyName" [(ngModel)]="data.nombre" required /></mat-form-field><mat-form-field appearance="outline"><mat-label>RFC</mat-label><input matInput name="companyRfc" [(ngModel)]="data.rfc" /></mat-form-field><mat-form-field appearance="outline"><mat-label>Correo electrónico</mat-label><input matInput type="email" name="companyEmail" [(ngModel)]="data.correo" /></mat-form-field><mat-form-field appearance="outline"><mat-label>Teléfono</mat-label><input matInput type="tel" name="companyPhone" [(ngModel)]="data.telefono" /></mat-form-field><mat-form-field appearance="outline" class="full-row"><mat-label>Dirección</mat-label><input matInput name="companyAddress" [(ngModel)]="data.direccion" /></mat-form-field></div>@if (message()) {<p class="company-message">{{ message() }}</p>}<div class="form-actions"><button mat-button type="button" (click)="reset()">Cancelar</button><button mat-flat-button color="primary" type="submit">Guardar cambios</button></div></form></mat-card>
-  <mat-card class="panel-card company-side"><span class="notice-icon">AD</span><h3>Seguridad y acceso</h3><p>Información de la cuenta activa en este navegador.</p><div class="company-detail"><span>Estado del sistema</span><strong class="online-state">Activo</strong></div><div class="company-detail"><span>Tipo de cuenta</span><strong>Administrador</strong></div><div class="company-detail"><span>Usuario</span><strong>{{ auth.user()?.nombre }}</strong></div><div class="company-detail"><span>Correo</span><strong>{{ auth.user()?.correo }}</strong></div></mat-card>
+<section class="page-intro">
+  <div>
+    <h2>Administración</h2>
+    <p>Gestiona la información general de tu empresa.</p>
+  </div>
+</section>
+<section class="company-layout">
+  <mat-card class="form-card">
+    <div class="panel-title">
+      <div>
+        <h3>Información de la empresa</h3>
+        <p>Actualiza los datos generales de tu organización.</p>
+      </div></div>
+      <form class="company-form" (ngSubmit)="save()"><div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre de la empresa</mat-label>
+          <input matInput name="companyName" [(ngModel)]="data.nombre" required />
+        </mat-form-field><mat-form-field appearance="outline">
+          <mat-label>RFC</mat-label>
+          <input matInput name="companyRfc" [(ngModel)]="data.rfc" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput type="email" name="companyEmail" [(ngModel)]="data.correo" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono</mat-label>
+          <input matInput type="tel" name="companyPhone" [(ngModel)]="data.telefono" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-row">
+          <mat-label>Dirección</mat-label>
+          <input matInput name="companyAddress" [(ngModel)]="data.direccion" />
+        </mat-form-field>
+      </div>
+      @if (message()) {
+        <p class="company-message">{{ message() }}</p>
+      }
+      <div class="form-actions">
+        <button mat-button type="button" (click)="reset()">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit">Guardar cambios</button>
+      </div>
+    </form>
+  </mat-card>
+  <mat-card class="panel-card company-side">
+    <span class="notice-icon">AD</span>
+    <h3>Seguridad y acceso</h3>
+    <p>Información de la cuenta activa en este navegador.</p>
+    <div class="company-detail">
+      <span>Estado del sistema</span>
+      <strong class="online-state">Activo</strong>
+    </div>
+    <div class="company-detail">
+      <span>Tipo de cuenta</span>
+      <strong>Administrador</strong>
+    </div>
+    <div class="company-detail">
+      <span>Usuario</span>
+      <strong>{{ auth.user()?.nombre }}</strong>
+    </div>
+    <div class="company-detail">
+      <span>Correo</span>
+      <strong>{{ auth.user()?.correo }}</strong>
+    </div>
+  </mat-card>
 </section>

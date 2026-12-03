@@ -10,7 +10,15 @@ import { AuthService } from './auth.service';
 
 @Component({
   selector: 'app-auth', standalone: true,
-  imports: [FormsModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, RouterLink],
+  imports: [
+    FormsModule, 
+    MatButtonModule, 
+    MatCardModule, 
+    MatCheckboxModule, 
+    MatFormFieldModule, 
+    MatInputModule, 
+    RouterLink
+  ],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.scss',
 })

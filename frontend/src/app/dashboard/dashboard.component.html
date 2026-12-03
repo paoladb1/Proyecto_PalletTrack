@@ -7,10 +7,42 @@
   <div class="date-chip">{{ currentDate }}</div>
 </section>
 <section class="stats-grid" aria-label="Resumen de inventario">
-  <mat-card class="stat-card"><div class="stat-head"><span class="stat-icon blue">PR</span><span class="stat-label">CATÁLOGO</span></div><div class="stat-value">{{ inventory.products().length }}</div><div class="stat-title">Productos registrados</div><div class="stat-foot">Productos en el catálogo</div></mat-card>
-  <mat-card class="stat-card"><div class="stat-head"><span class="stat-icon green">UB</span><span class="stat-label">ALMACÉN</span></div><div class="stat-value">{{ inventory.locations().length }}</div><div class="stat-title">Ubicaciones</div><div class="stat-foot">Posiciones registradas</div></mat-card>
-  <mat-card class="stat-card"><div class="stat-head"><span class="stat-icon amber">QR</span><span class="stat-label">OPERACIÓN</span></div><div class="stat-value">{{ pendingDispatches }}</div><div class="stat-title">Despachos pendientes</div><div class="stat-foot">Tarimas que esperan despacho</div></mat-card>
-  <mat-card class="stat-card"><div class="stat-head"><span class="stat-icon violet">ST</span><span class="stat-label">EXISTENCIAS</span></div><div class="stat-value">{{ totalUnits | number }}</div><div class="stat-title">Unidades en inventario</div><div class="stat-foot">Suma de existencias por almacén</div></mat-card>
+  <mat-card class="stat-card">
+    <div class="stat-head">
+      <span class="stat-icon blue">PR</span>
+      <span class="stat-label">CATÁLOGO</span>
+    </div>
+    <div class="stat-value">{{ inventory.products().length }}</div>
+    <div class="stat-title">Productos registrados</div>
+    <div class="stat-foot">Productos en el catálogo</div>
+  </mat-card>
+  <mat-card class="stat-card">
+    <div class="stat-head">
+      <span class="stat-icon green">UB</span>
+      <span class="stat-label">ALMACÉN</span>
+    </div>
+    <div class="stat-value">{{ inventory.locations().length }}</div>
+    <div class="stat-title">Ubicaciones</div>
+    <div class="stat-foot">Posiciones registradas</div>
+  </mat-card>
+  <mat-card class="stat-card">
+    <div class="stat-head">
+      <span class="stat-icon amber">QR</span>
+      <span class="stat-label">OPERACIÓN</span>
+    </div>
+    <div class="stat-value">{{ pendingDispatches }}</div>
+    <div class="stat-title">Despachos pendientes</div>
+    <div class="stat-foot">Tarimas que esperan despacho</div>
+  </mat-card>
+  <mat-card class="stat-card">
+    <div class="stat-head">
+      <span class="stat-icon violet">ST</span>
+      <span class="stat-label">EXISTENCIAS</span>
+    </div>
+    <div class="stat-value">{{ totalUnits | number }}</div>
+    <div class="stat-title">Unidades en inventario</div>
+    <div class="stat-foot">Suma de existencias por almacén</div>
+  </mat-card>
 </section>
 <section class="lower-grid">
   <mat-card class="panel-card"><div class="panel-title"><div><h3>Productos recientes</h3><p>Artículos en tu inventario</p></div><a mat-button color="primary" routerLink="/productos">Ver catálogo →</a></div><div class="recent-list">@for (product of inventory.products().slice(0, 4); track product.sku) {<div class="recent-row"><span class="product-mark">{{ product.producto.slice(0, 1) }}</span><span class="recent-name"><strong>{{ product.producto }}</strong><small>{{ product.sku }}</small></span><span class="recent-stock">{{ inventory.stock(product) | number }} <small>{{ product.unidad }}</small></span></div>}</div></mat-card>

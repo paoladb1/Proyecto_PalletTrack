@@ -1,4 +1,79 @@
-<section class="page-intro"><div><h2>Asignación y despacho de tarimas</h2><p>Valida el código de una tarima para confirmar su embarque.</p></div><span class="pill">Prototipo local</span></section>
-<section class="dispatch-controls"><mat-form-field appearance="outline"><mat-label>Orden de cliente</mat-label><mat-select [ngModel]="currentOrder()" (ngModelChange)="setOrder($event)">@for (order of orders(); track order) {<mat-option [value]="order">{{ order }}</mat-option>}</mat-select></mat-form-field><mat-form-field appearance="outline"><mat-label>Estado</mat-label><mat-select [ngModel]="status()" (ngModelChange)="status.set($event)"><mat-option value="todos">Todos</mat-option><mat-option value="Pendiente">Pendiente</mat-option><mat-option value="Despachada">Despachada</mat-option></mat-select></mat-form-field></section>
-<mat-card class="table-card scan-panel dispatch-layout"><div class="panel-title"><div><h3>Escaneo de código QR</h3><p>Escribe el código o usa un lector QR conectado como teclado.</p></div></div><div class="query-tools dispatch-scan"><mat-form-field appearance="outline"><mat-label>Código QR de la tarima</mat-label><input matInput [ngModel]="code()" (ngModelChange)="setCode($event)" (keydown.enter)="validate()" placeholder="PAL-2026-001" /></mat-form-field><button mat-flat-button color="primary" (click)="validate()">Validar tarima</button></div>@if (message()) {<p class="dispatch-message" [class.success-message]="validatedCode() || message().startsWith('Embarque')">{{ message() }}</p>}@if (validated; as item) {<div class="validated-summary"><strong>{{ item.codigo }}</strong><span>Lote: {{ item.lote }}</span><span>Producto: {{ item.producto }}</span><span>Ubicación: {{ item.ubicacion }}</span></div>}<div class="dispatch-confirm"><div><strong>{{ assigned().length }}</strong><span>Tarimas asignadas</span><strong>{{ pending }}</strong><span>Pendientes</span></div><button mat-flat-button color="primary" [disabled]="!validatedCode()" (click)="confirm()">Confirmar embarque</button></div></mat-card>
-<mat-card class="table-card"><div class="table-heading"><div><h3>Tarimas de la orden</h3><p>{{ filtered().length }} de {{ assigned().length }} tarimas para {{ currentOrder() }}</p></div></div><div class="table-scroll"><table mat-table [dataSource]="filtered()" class="data-table"><ng-container matColumnDef="codigo"><th mat-header-cell *matHeaderCellDef>TARIMA</th><td mat-cell *matCellDef="let row"><span class="sku">{{ row.codigo }}</span></td></ng-container><ng-container matColumnDef="lote"><th mat-header-cell *matHeaderCellDef>LOTE</th><td mat-cell *matCellDef="let row">{{ row.lote }}</td></ng-container><ng-container matColumnDef="ubicacion"><th mat-header-cell *matHeaderCellDef>UBICACIÓN</th><td mat-cell *matCellDef="let row">{{ row.ubicacion }}</td></ng-container><ng-container matColumnDef="estado"><th mat-header-cell *matHeaderCellDef>ESTADO</th><td mat-cell *matCellDef="let row"><span class="pill" [class.low-stock]="row.estado !== 'Pendiente'">{{ row.estado }}</span></td></ng-container><ng-container matColumnDef="acciones"><th mat-header-cell *matHeaderCellDef>ACCIÓN</th><td mat-cell *matCellDef="let row"><button mat-button color="primary" [disabled]="row.estado !== 'Pendiente'" (click)="select(row.codigo)">Validar</button></td></ng-container><tr mat-header-row *matHeaderRowDef="columns"></tr><tr mat-row *matRowDef="let row; columns: columns"></tr><tr class="mat-row" *matNoDataRow><td class="empty-cell" colspan="5">No hay tarimas para estos filtros.</td></tr></table></div></mat-card>
+<section class="page-intro">
+    <div>
+        <h2>Asignación y despacho de tarimas</h2>
+        <p>Valida el código de una tarima para confirmar su embarque.</p>
+    </div>
+    <span class="pill">Prototipo local</span>
+</section>
+<section class="dispatch-controls">
+    <mat-form-field appearance="outline">
+        <mat-label>Orden de cliente</mat-label>
+        <mat-select [ngModel]="currentOrder()" (ngModelChange)="setOrder($event)">
+            @for (order of orders(); track order) {
+                <mat-option [value]="order">{{ order }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select [ngModel]="status()" (ngModelChange)="status.set($event)">
+            <mat-option value="todos">Todos</mat-option>
+            <mat-option value="Pendiente">Pendiente</mat-option>
+            <mat-option value="Despachada">Despachada</mat-option>
+        </mat-select>
+    </mat-form-field>
+</section>
+<mat-card class="table-card scan-panel dispatch-layout">
+    <div class="panel-title">
+        <div>
+            <h3>Escaneo de código QR</h3>
+            <p>Escribe el código o usa un lector QR conectado como teclado.</p>
+        </div>
+    </div>
+    <div class="query-tools dispatch-scan">
+        <mat-form-field appearance="outline">
+            <mat-label>Código QR de la tarima</mat-label>
+            <input matInput [ngModel]="code()" (ngModelChange)="setCode($event)" (keydown.enter)="validate()" placeholder="PAL-2026-001" />
+        </mat-form-field>
+        <button mat-flat-button color="primary" (click)="validate()">Validar tarima</button>
+    </div>
+    @if (message()) {
+        <p class="dispatch-message" [class.success-message]="validatedCode() || message().startsWith('Embarque')">{{ message() }}</p>
+    }
+    @if (validated; as item) {
+        <div class="validated-summary">
+            <strong>{{ item.codigo }}</strong>
+            <span>Lote: {{ item.lote }}</span>
+            <span>Producto: {{ item.producto }}</span>
+            <span>Ubicación: {{ item.ubicacion }}</span>
+        </div>
+    }
+    <div class="dispatch-confirm">
+        <div>
+            <strong>{{ assigned().length }}</strong>
+            <span>Tarimas asignadas</span>
+            <strong>{{ pending }}</strong>
+            <span>Pendientes</span>
+        </div>
+        <button mat-flat-button color="primary" [disabled]="!validatedCode()" (click)="confirm()">Confirmar embarque</button>
+    </div>
+</mat-card>
+<mat-card class="table-card">
+    <div class="table-heading">
+        <div>
+            <h3>Tarimas de la orden</h3>
+            <p>{{ filtered().length }} de {{ assigned().length }} tarimas para {{ currentOrder() }}</p>
+        </div>
+    </div>
+    <div class="table-scroll">
+        <table mat-table [dataSource]="filtered()" class="data-table">
+            <ng-container matColumnDef="codigo">
+                <th mat-header-cell *matHeaderCellDef>TARIMA</th>
+                <td mat-cell *matCellDef="let row">
+                    <span class="sku">{{ row.codigo }}</span>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="lote">
+                <th mat-header-cell *matHeaderCellDef>LOTE</th>
+                <td mat-cell *matCellDef="let row">{{ row.lote }}</td>
+            </ng-container>
