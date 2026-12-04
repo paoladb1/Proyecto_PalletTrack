@@ -4,10 +4,16 @@
         <p>Rastrea tarimas y lotes, y consulta existencias en todos los almacenes.</p>
     </div>
 </section>
-<section class="mongo-sync-status" role="status" aria-live="polite">
-    <p>{{ mongoSyncMessage() }}</p>
-    @if (mongoSearchMessage()) { <p>{{ mongoSearchMessage() }}</p> }
-</section>
+@if (mongoStatus() === 'checking') {
+    <section class="mongo-sync-status" role="status" aria-live="polite"><p>Conectando con MongoDB…</p></section>
+} @else if (mongoStatus() === 'unavailable') {
+    <section class="mongo-sync-status mongo-warning" role="status" aria-live="polite">
+        <p>{{ mongoSyncMessage() }}</p>
+        <button mat-button type="button" (click)="retryMongo()">Reintentar MongoDB</button>
+    </section>
+} @else {
+    <section class="mongo-sync-status mongo-connected" role="status" aria-live="polite"><p>{{ mongoSyncMessage() }}</p></section>
+}
 <mat-card class="table-card trace-card">
     <div class="table-heading">
         <div>

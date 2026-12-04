@@ -15,7 +15,11 @@ async function getMongoDatabase() {
     if (!mongoConnection) {
         mongoConnection = mongoClient.connect().catch(error => {
             mongoConnection = null;
-            throw Object.assign(new Error("No se pudo conectar con MongoDB. Revisa la URI, las credenciales, la IP permitida y la red."), {
+            const code = error?.code || error?.cause?.code;
+            const message = code === "ECONNREFUSED"
+                ? "MongoDB rechazó la conexión (ECONNREFUSED). Verifica el host y puerto, que el servicio esté activo y que la red permita la conexión."
+                : "No se pudo conectar con MongoDB. Revisa la URI, las credenciales, la IP permitida y la red.";
+            throw Object.assign(new Error(message), {
                 status: 503,
                 cause: error
             });

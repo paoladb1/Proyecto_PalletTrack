@@ -10,11 +10,15 @@
   font-size: 11px;
 }
 .mongo-sync-status p { margin: 0; }
-.mongo-sync-status p + p { margin-top: 5px; }
+.mongo-sync-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mongo-sync-status button { flex: none; }
+.mongo-warning { border-color: #f0dfbf; color: #805c22; background: #fffaf0; }
+.mongo-connected { border-color: #d6eadf; color: #31735b; background: #f4fbf7; }
 .query-tools .ui-field { width: min(220px, 32vw); }
 .query-tools button { min-height: 50px; padding: 0 18px; border-radius: 8px; }
 .stock-search { width: min(330px, 40vw); }
 @media (max-width: 650px) {
   .query-tools { align-items: stretch; flex-direction: column; }
   .query-tools .ui-field, .query-tools button, .stock-search { width: 100%; }
+  .mongo-sync-status { align-items: flex-start; flex-direction: column; }
 }

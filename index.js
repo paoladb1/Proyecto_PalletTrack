@@ -32,7 +32,9 @@ app.get("/api/mongo/status", async (_req, res) => {
         console.error("MongoDB connection check failed:", error instanceof Error ? error.message : String(error));
         return res.status(503).json({
             connected: false,
-            message: "No se pudo conectar con MongoDB. Revisa la URI, las credenciales, la lista de IP permitidas en Atlas y la conexión de red."
+            message: error instanceof Error
+                ? error.message
+                : "No se pudo conectar con MongoDB. Revisa la URI, las credenciales, la lista de IP permitidas en Atlas y la conexión de red."
         });
     }
 });
