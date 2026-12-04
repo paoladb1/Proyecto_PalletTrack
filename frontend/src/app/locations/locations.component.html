@@ -33,10 +33,17 @@
     <mat-card class="warehouse-card">
       <div class="warehouse-card-heading">
         <div class="warehouse-title-mark">AL</div>
-        <div class="warehouse-title"><span class="eyebrow">ALMACÉN</span><h3>{{ warehouse.nombre }}</h3><p>{{ locationCountFor(warehouse.id) }} ubicaciones registradas</p></div>
+        <div class="warehouse-title">
+          <span class="eyebrow">ALMACÉN</span>
+          <h3>{{ warehouse.nombre }}</h3>
+          <p>{{ locationCountFor(warehouse.id) }} ubicaciones registradas</p>
+        </div>
         <div class="warehouse-actions">
-          <button mat-stroked-button class="add-location-inline" [disabled]="saving()" (click)="createLocation(warehouse)"><span>+</span>Agregar ubicación</button>
-          @if (locationCountFor(warehouse.id) === 0) { <button mat-button class="delete-button" [disabled]="saving()" (click)="removeWarehouse(warehouse)">Eliminar almacén</button> }
+          <button mat-stroked-button class="add-location-inline" [disabled]="saving()" (click)="createLocation(warehouse)">
+            <span>+</span>Agregar ubicación
+          </button>
+          @if (locationCountFor(warehouse.id) === 0) { 
+            <button mat-button class="delete-button" [disabled]="saving()" (click)="removeWarehouse(warehouse)">Eliminar almacén</button> }
         </div>
       </div>
 
@@ -44,13 +51,26 @@
         <section class="location-create-panel" aria-label="Agregar ubicación al almacén">
           <div class="form-heading"><div><h4>{{ editingCode() ? 'Editar ubicación' : 'Nueva ubicación' }}</h4><p>Esta posición quedará dentro de {{ warehouse.nombre }}.</p></div></div>
           <div class="location-form-grid">
-            <label class="form-control"><span>Código</span><input [(ngModel)]="draft.codigo" [disabled]="!!editingCode() || saving()" placeholder="Ej. UBI-001" /></label>
-            <label class="form-control"><span>Rack</span><input [(ngModel)]="draft.rack" [disabled]="saving()" placeholder="Ej. 5" /></label>
-            <label class="form-control"><span>Nivel</span><input [(ngModel)]="draft.nivel" [disabled]="saving()" placeholder="Ej. 1" /></label>
-            <label class="form-control"><span>Estado</span><select [(ngModel)]="draft.estado" [disabled]="saving()"><option value="Disponible">Disponible</option><option value="Ocupado">Ocupado</option></select></label>
+            <label class="form-control"><span>Código</span>
+              <input [(ngModel)]="draft.codigo" [disabled]="!!editingCode() || saving()" placeholder="Ej. UBI-001" /></label>
+            <label class="form-control"><span>Rack</span>
+              <input [(ngModel)]="draft.rack" [disabled]="saving()" placeholder="Ej. 5" /></label>
+            <label class="form-control"><span>Nivel</span>
+              <input [(ngModel)]="draft.nivel" [disabled]="saving()" placeholder="Ej. 1" /></label>
+            <label class="form-control"><span>Estado</span>
+              <select [(ngModel)]="draft.estado" [disabled]="saving()">
+                <option value="Disponible">Disponible</option>
+                <option value="Ocupado">Ocupado</option>
+              </select>
+            </label>
           </div>
           @if (error() && locationFormOpen()) { <p class="form-error" role="alert">{{ error() }}</p> }
-          <div class="form-actions"><button mat-button [disabled]="saving()" (click)="cancelLocation()">Cancelar</button><button mat-flat-button color="primary" [disabled]="saving()" (click)="saveLocation()">{{ saving() ? 'Guardando...' : 'Guardar ubicación' }}</button></div>
+          <div class="form-actions">
+            <button mat-button [disabled]="saving()" (click)="cancelLocation()">Cancelar</button>
+            <button mat-flat-button color="primary" [disabled]="saving()" (click)="saveLocation()">
+              {{ saving() ? 'Guardando...' : 'Guardar ubicación' }}
+            </button>
+          </div>
         </section>
       }
 
