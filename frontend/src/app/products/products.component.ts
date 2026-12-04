@@ -22,7 +22,7 @@ export class ProductsComponent implements OnInit {
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly editingSku = signal<string | null>(null);
-  readonly newWarehouse = signal('');
+  readonly selectedWarehouse = signal('');
   readonly columns = ['sku', 'producto', 'unidad', 'stock', 'almacenes', 'estado', 'acciones'];
   readonly draft: Product = this.emptyProduct();
   readonly filtered = computed(() => {
@@ -61,32 +61,21 @@ export class ProductsComponent implements OnInit {
     return names.join(', ') || '—';
   }
 
-  async addWarehouse(): Promise<void> {
-    const input = this.newWarehouse().trim().replace(/\s+/g, ' ');
-    if (!input) return;
-    if (['sku', 'producto', 'total', 'estado'].includes(input.toLocaleLowerCase('es-MX'))) {
-      this.error.set('Ese nombre está reservado por la tabla de existencias.');
+  addWarehouse(): void {
+    const name = this.inventory.warehouses().find(item => item.id === this.selectedWarehouse())?.nombre;
+    if (!name) {
+      this.error.set('Selecciona un almacén registrado.');
       return;
     }
-    const existingName = this.inventory.warehouses().find(item => item.nombre.toLocaleLowerCase('es-MX') === input.toLocaleLowerCase('es-MX'))?.nombre;
-    let name = existingName ?? input;
     const exists = this.draft.almacenes.some(item => item.toLocaleLowerCase('es-MX') === name.toLocaleLowerCase('es-MX'));
     if (exists) {
       this.error.set('Este producto ya tiene ese almacén.');
       return;
     }
-    this.saving.set(true);
     this.error.set('');
-    try {
-      if (!existingName) name = (await this.inventory.saveWarehouse(input)).nombre;
-      this.draft.almacenes.push(name);
-      this.draft.existencias[name] = 0;
-      this.newWarehouse.set('');
-    } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'No se pudo registrar el almacén.');
-    } finally {
-      this.saving.set(false);
-    }
+    this.draft.almacenes.push(name);
+    this.draft.existencias[name] = 0;
+    this.selectedWarehouse.set('');
   }
 
   removeWarehouse(name: string): void {
@@ -101,7 +90,7 @@ export class ProductsComponent implements OnInit {
 
   newProduct(): void {
     Object.assign(this.draft, this.emptyProduct());
-    this.newWarehouse.set('');
+    this.selectedWarehouse.set('');
     this.editingSku.set(null);
     this.error.set('');
     this.formOpen.set(true);
@@ -109,7 +98,7 @@ export class ProductsComponent implements OnInit {
 
   edit(product: Product): void {
     Object.assign(this.draft, product, { almacenes: [...(product.almacenes ?? [])], existencias: { ...(product.existencias ?? {}) } });
-    this.newWarehouse.set('');
+    this.selectedWarehouse.set('');
     this.editingSku.set(product.sku);
     this.error.set('');
     this.formOpen.set(true);
@@ -119,7 +108,7 @@ export class ProductsComponent implements OnInit {
     this.formOpen.set(false);
     this.error.set('');
     this.editingSku.set(null);
-    this.newWarehouse.set('');
+    this.selectedWarehouse.set('');
     Object.assign(this.draft, this.emptyProduct());
   }
 

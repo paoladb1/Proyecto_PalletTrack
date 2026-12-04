@@ -76,17 +76,26 @@
       <div class="warehouse-heading">
         <div>
           <h4>Almacenes y existencias</h4>
-          <p>Agrega los almacenes que utiliza tu empresa y captura las unidades disponibles.</p>
+          <p>Selecciona los almacenes registrados y captura las unidades disponibles.</p>
         </div>
         <span class="warehouse-count">{{ draft.almacenes.length }} almacenes</span>
       </div>
       <div class="warehouse-add-row">
         <label class="form-control">
-          <span>Nombre del almacén</span>
-          <input [ngModel]="newWarehouse()" (ngModelChange)="newWarehouse.set($event)" (keyup.enter)="addWarehouse()" [disabled]="saving()" placeholder="Ej. Almacén principal" />
+          <span>Almacén registrado</span>
+          <select [ngModel]="selectedWarehouse()" (ngModelChange)="selectedWarehouse.set($event)" [disabled]="saving() || !inventory.warehouses().length">
+            <option value="">{{ inventory.warehouses().length ? 'Selecciona un almacén' : 'No hay almacenes registrados' }}</option>
+            @for (warehouse of inventory.warehouses(); track warehouse.id) {
+              <option [value]="warehouse.id" [disabled]="draft.almacenes.includes(warehouse.nombre)">{{ warehouse.nombre }}</option>
+            }
+          </select>
         </label>
-        <button mat-stroked-button class="add-warehouse-button" (click)="addWarehouse()" [disabled]="saving()">Agregar almacén</button>
+        <button mat-stroked-button class="add-warehouse-button" (click)="addWarehouse()" [disabled]="saving() || !selectedWarehouse()">Agregar almacén</button>
       </div>
+
+      @if (!inventory.warehouses().length) {
+        <p class="warehouse-help">Primero registra un almacén en la sección Almacenes.</p>
+      }
 
       @if (draft.almacenes.length) {
         <div class="warehouse-grid">
@@ -107,8 +116,8 @@
       } @else {
         <div class="warehouse-empty">
           <span>＋</span>
-          <p>Aún no agregas almacenes</p>
-          <small>Escribe un nombre arriba para empezar.</small>
+          <p>Aún no seleccionas almacenes</p>
+          <small>Elige uno de los almacenes registrados arriba.</small>
         </div>
       }
     </section>

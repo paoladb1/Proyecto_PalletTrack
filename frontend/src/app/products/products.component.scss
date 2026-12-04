@@ -75,6 +75,7 @@
 .warehouse-heading h4 { margin-bottom: 4px; }
 .warehouse-add-row { display: grid; grid-template-columns: minmax(220px, 1fr) auto; align-items: start; gap: 12px; max-width: 650px; }
 .add-warehouse-button { min-height: 52px; padding: 0 15px; border-color: #b9cddd; border-radius: 10px; color: #28669b; font-weight: 600; }
+.warehouse-help { margin: 8px 0 0; color: #8190a0; font-size: 11px; }
 .warehouse-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 3px; }
 .warehouse-stock-card { padding: 13px 14px 0; border: 1px solid #e8edf2; border-radius: 12px; background: #fbfcfd; }
 .warehouse-card-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
