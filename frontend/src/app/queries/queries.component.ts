@@ -12,7 +12,14 @@ export class QueriesComponent implements OnInit {
   readonly search = signal(''); readonly code = signal(''); readonly type = signal<'tarima' | 'lote'>('tarima'); readonly requested = signal(false);
   readonly mongoStatus = signal<'checking' | 'connected' | 'unavailable'>('checking');
   readonly mongoSyncMessage = signal('');
-  readonly movementColumns = ['fecha', 'tarima', 'lote', 'evento', 'ubicacion', 'escaner'];
+  readonly movementColumns = [
+    'fecha', 
+    'tarima', 
+    'lote', 
+    'evento', 
+    'ubicacion', 
+    'escaner'
+  ];
   private lastStockSearch = '';
   readonly warehouseNames = computed(() => {
     const seen = new Set<string>();
@@ -23,12 +30,29 @@ export class QueriesComponent implements OnInit {
       return true;
     });
   });
-  readonly stockColumns = computed(() => ['sku', 'producto', ...this.warehouseNames(), 'total', 'estado']);
-  readonly results = computed(() => { const value = this.code().trim().toLocaleUpperCase('es-MX'); if (!value) return []; const key = this.type(); return this.inventory.movements().filter(item => item[key].toLocaleUpperCase('es-MX') === value); });
-  readonly stockRows = computed(() => { const q = this.search().trim().toLocaleLowerCase('es-MX'); return this.inventory.products().filter(item => item.activo !== false && `${item.sku} ${item.producto}`.toLocaleLowerCase('es-MX').includes(q)); });
+  readonly stockColumns = computed(() => [
+    'sku', 
+    'producto', 
+    ...this.warehouseNames(), 
+    'total', 'estado'
+  ]);
+  readonly results = computed(() => { 
+    const value = this.code().trim().toLocaleUpperCase('es-MX'); if (!value) return []; 
+    const key = this.type(); 
+    return this.inventory.movements().filter(item => item[key].toLocaleUpperCase('es-MX') === value); 
+  });
+  readonly stockRows = computed(() => { 
+    const q = this.search().trim().toLocaleLowerCase('es-MX'); 
+    return this.inventory.products().filter(item => item.activo !== false && `${item.sku} ${item.producto}`.toLocaleLowerCase('es-MX').includes(q)); 
+  });
+
   constructor(readonly inventory: InventoryService, private readonly repository: InventoryRepository) {}
   ngOnInit(): void { void this.syncMongoSnapshot(); }
-  get summary(): string { const value = this.code().trim().toLocaleUpperCase('es-MX'); if (!this.requested() || !value) return 'Escribe un código para ver su recorrido.'; return this.results().length ? `${this.results().length} movimientos encontrados para ${value}.` : `No se encontraron movimientos para ${value}.`; }
+  get summary(): string { const value = this.code().trim().toLocaleUpperCase('es-MX'); 
+    if (!this.requested() || !value) return 'Escribe un código para ver su recorrido.'; 
+    return this.results().length ? `${this.results().length} movimientos encontrados para ${value}.` : `No se encontraron movimientos para ${value}.`; 
+  }
+  
   query(): void {
     this.requested.set(true);
     if (this.mongoStatus() === 'connected') void this.saveMongoSearch(this.type(), this.code().trim(), this.results().length);

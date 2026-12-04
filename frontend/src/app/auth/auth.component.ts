@@ -44,7 +44,14 @@ export class AuthComponent {
   async register(): Promise<void> {
     this.companyInviteCode.set('');
     this.success.set(false);
-    const result = await this.auth.register({ empresa: this.company, nombre: this.name, correo: this.registerEmail, password: this.registerPassword, confirm: this.confirmation, terms: this.terms, inviteCode: this.inviteCode });
+    const result = await this.auth.register({ 
+      empresa: this.company, 
+      nombre: this.name, 
+      correo: this.registerEmail, 
+      password: this.registerPassword, 
+      confirm: this.confirmation, 
+      terms: this.terms, 
+      inviteCode: this.inviteCode });
     if (result.error) { this.message.set(result.error); return; }
     this.success.set(true);
     this.companyInviteCode.set(result.inviteCode ?? '');
