@@ -1,5 +1,16 @@
 :host { display: block; }
 .trace-card, .stock-card { margin-bottom: 16px; }
+.mongo-sync-status {
+  margin: -5px 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #dce8f1;
+  border-radius: 9px;
+  color: #536f86;
+  background: #f7fbfe;
+  font-size: 11px;
+}
+.mongo-sync-status p { margin: 0; }
+.mongo-sync-status p + p { margin-top: 5px; }
 .query-tools .ui-field { width: min(220px, 32vw); }
 .query-tools button { min-height: 50px; padding: 0 18px; border-radius: 8px; }
 .stock-search { width: min(330px, 40vw); }

@@ -1,8 +1,25 @@
-﻿<main class="auth-screen">
+<main class="auth-screen" [class.login-screen]="!isRegister">
   @if (!isRegister) {
-    <mat-card class="auth-card">
+    <aside class="auth-visual" aria-label="Información de PalletTrack">
+      <div class="visual-brand">
+        <span class="visual-mark"><img src="/logo/logoblanco.png" alt="" /></span>
+        <span><strong>PalletTrack</strong><small>GESTIÓN INTELIGENTE DE ALMACÉN</small></span>
+      </div>
+      <div class="visual-copy">
+        <span class="visual-eyebrow"><i></i> CONTROL EN UN SOLO LUGAR</span>
+        <h2>Tu almacén,<br /><span>siempre en orden.</span></h2>
+        <p>Una forma más clara de gestionar inventario, ubicaciones y despachos de tu empresa.</p>
+        <div class="visual-features">
+          <div><span class="feature-mark">01</span><span><strong>Inventario centralizado</strong><small>Existencias organizadas por almacén</small></span></div>
+          <div><span class="feature-mark">02</span><span><strong>Trazabilidad simple</strong><small>Consulta movimientos y actividad</small></span></div>
+          <div><span class="feature-mark">03</span><span><strong>Despachos con QR</strong><small>Valida tarimas antes de confirmar</small></span></div>
+        </div>
+      </div>
+      <div class="visual-caption"><span class="caption-line"></span> INVENTARIO · UBICACIONES · DESPACHOS</div>
+    </aside>
+    <mat-card class="auth-card login-auth-card">
       <div class="auth-brand"><span class="auth-mark"><img src="/logo/logo.png" alt="" /></span><div><strong>PalletTrack</strong><small>SISTEMA DE INVENTARIO</small></div></div>
-      <div class="auth-heading"><span class="eyebrow">BIENVENIDO</span><h1>Inicia sesión</h1><p>Accede a la gestión de tu almacén.</p></div>
+      <div class="auth-heading"><span class="eyebrow">BIENVENIDO DE NUEVO</span><h1>Inicia sesión</h1><p>Accede a la gestión de tu almacén.</p></div>
       @if (registeredMessage) { <p class="company-message">Cuenta creada. Ya puedes iniciar sesión.</p> }
       <form (ngSubmit)="login()" class="auth-form">
         <label class="ui-field"><span>Correo electrónico</span><input type="email" name="email" [(ngModel)]="email" autocomplete="email" required placeholder="usuario@empresa.com" /></label>

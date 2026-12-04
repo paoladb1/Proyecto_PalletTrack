@@ -1,5 +1,7 @@
 ﻿const express = require("express");
 const { createClient } = require("@supabase/supabase-js");
+const { randomUUID } = require("node:crypto");
+const { getMongoDatabase } = require("./mongo-storage");
 
 const router = express.Router();
 
@@ -135,6 +137,94 @@ function mapResource(resource, row) {
 }
 
 router.use(authenticate);
+
+router.post("/mongo/consultas/sync", async (req, res, next) => {
+    try {
+        const [productsResult, movementsResult] = await Promise.all([
+            req.db.from("Producto").select(resources.products.columns).eq("company_id", req.companyId),
+            req.db.from("Movimiento").select(resources.movements.columns).eq("company_id", req.companyId)
+        ]);
+        if (productsResult.error) throw productsResult.error;
+        if (movementsResult.error) throw movementsResult.error;
+
+        const database = await getMongoDatabase();
+        const products = database.collection("consulta_stock");
+        const movements = database.collection("consulta_movimientos");
+        await Promise.all([
+            products.createIndex({ company_id: 1, sku: 1 }, { unique: true }),
+            movements.createIndex({ company_id: 1, movimiento_id: 1 }, { unique: true })
+        ]);
+
+        const syncId = randomUUID();
+        const syncedAt = new Date();
+        const productDocuments = productsResult.data.map(row => {
+            const product = resources.products.fromRow(row);
+            const total = product.almacenes.reduce((sum, warehouse) => sum + (product.existencias[warehouse] ?? 0), 0);
+            return { ...product, total, company_id: req.companyId, sync_id: syncId, synced_at: syncedAt };
+        });
+        const movementDocuments = movementsResult.data.map(row => ({
+            ...resources.movements.fromRow(row),
+            movimiento_id: row.id,
+            company_id: req.companyId,
+            sync_id: syncId,
+            synced_at: syncedAt
+        }));
+
+        if (productDocuments.length) {
+            await products.bulkWrite(productDocuments.map(document => ({
+                updateOne: {
+                    filter: { company_id: req.companyId, sku: document.sku },
+                    update: { $set: document },
+                    upsert: true
+                }
+            })));
+        }
+        await products.deleteMany({ company_id: req.companyId, sync_id: { $ne: syncId } });
+
+        if (movementDocuments.length) {
+            await movements.bulkWrite(movementDocuments.map(document => ({
+                updateOne: {
+                    filter: { company_id: req.companyId, movimiento_id: document.movimiento_id },
+                    update: { $set: document },
+                    upsert: true
+                }
+            })));
+        }
+        await movements.deleteMany({ company_id: req.companyId, sync_id: { $ne: syncId } });
+
+        res.json({ products: productDocuments.length, movements: movementDocuments.length, syncedAt: syncedAt.toISOString() });
+    } catch (error) {
+        next(error);
+    }
+});
+
+router.post("/mongo/consultas/searches", async (req, res, next) => {
+    try {
+        const { type, term, resultCount } = req.body ?? {};
+        if (!["tarima", "lote", "stock"].includes(type)
+            || typeof term !== "string"
+            || term.length > 120
+            || !Number.isInteger(resultCount)
+            || resultCount < 0) {
+            return res.status(400).json({ message: "Los datos de la consulta no son válidos." });
+        }
+
+        const database = await getMongoDatabase();
+        const collection = database.collection("consulta_busquedas");
+        await collection.createIndex({ company_id: 1, created_at: -1 });
+        await collection.insertOne({
+            company_id: req.companyId,
+            user_id: req.user.id,
+            tipo: type,
+            termino: term.trim(),
+            resultados: resultCount,
+            created_at: new Date()
+        });
+        res.status(201).json({ saved: true });
+    } catch (error) {
+        next(error);
+    }
+});
 
 router.get("/inventory", async (req, res, next) => {
     try {

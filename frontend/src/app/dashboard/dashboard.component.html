@@ -1,10 +1,13 @@
 <section class="welcome">
-  <div>
+  <div class="welcome-copy">
     <div class="eyebrow">PANEL DE CONTROL</div>
     <h2>Bienvenido a PalletTrack</h2>
-    <p>Resumen de inventario y actividad de tu almacén.</p>
+    <p>Todo tu inventario y actividad operativa en un solo lugar.</p>
   </div>
-  <div class="date-chip">{{ currentDate }}</div>
+  <div class="date-chip">
+    <span class="date-dot"></span>
+    {{ currentDate }}
+  </div>
 </section>
 <section class="stats-grid" aria-label="Resumen de inventario">
   <mat-card class="stat-card">

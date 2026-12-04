@@ -12,6 +12,12 @@ export interface InventorySnapshot {
   company: CompanyData;
 }
 
+export interface MongoConsultasSyncResult {
+  products: number;
+  movements: number;
+  syncedAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class InventoryRepository {
   constructor(private readonly supabase: SupabaseService) {}
@@ -60,6 +66,14 @@ export class InventoryRepository {
 
   saveCompany(value: CompanyData): Promise<CompanyData> {
     return this.request<CompanyData>('/api/company', { method: 'PUT', body: JSON.stringify(value) });
+  }
+
+  syncMongoConsultas(): Promise<MongoConsultasSyncResult> {
+    return this.request<MongoConsultasSyncResult>('/api/mongo/consultas/sync', { method: 'POST', body: '{}' });
+  }
+
+  async logMongoQuery(value: { type: 'tarima' | 'lote' | 'stock'; term: string; resultCount: number }): Promise<void> {
+    await this.request<void>('/api/mongo/consultas/searches', { method: 'POST', body: JSON.stringify(value) });
   }
 
   private async request<T>(url: string, options: RequestInit = {}): Promise<T> {

@@ -26,7 +26,7 @@ Productos, Ubicaciones, Despachos, Consultas, TelemetrÃ­a, Inicio y Administra
 
 ## MongoDB Atlas (prueba de conexiÃ³n)
 
-MongoDB es opcional y, por ahora, solo se usa para comprobar la conexiÃ³n; la app sigue guardando el inventario en Supabase. En MongoDB Atlas, crea un usuario de base de datos, permite la IP desde la que se ejecuta Express en Network Access y copia la URI de conexiÃ³n del driver. No compartas esa URI: contiene credenciales.
+MongoDB guarda una copia de consulta y auditoría; Supabase sigue siendo la fuente principal del inventario. En MongoDB Atlas, crea un usuario de base de datos, permite la IP desde la que se ejecuta Express en Network Access y copia la URI de conexión del driver. No compartas esa URI: contiene credenciales.
 
 Agrega la URI Ãºnicamente al `.env` local del servidor:
 
@@ -40,7 +40,7 @@ Si la URI no incluye el nombre de la base, puedes definirlo aparte:
 MONGODB_DB=pallettrack
 ```
 
-Reinicia `npm.cmd run start:server` y abre `http://localhost:3001/api/mongo/status`. Una respuesta con `"connected": true` confirma que Express pudo conectarse y ejecutar un ping; todavÃ­a no significa que los registros de PalletTrack se estÃ©n guardando en MongoDB. La URI se utiliza solo en el servidor y no se envÃ­a al navegador.
+Reinicia `npm.cmd run start:server` y abre `http://localhost:3001/api/mongo/status`. Una respuesta con `"connected": true` confirma que Express pudo conectarse y ejecutar un ping. Al abrir Consultas se sincronizan los movimientos y existencias y se registran las búsquedas. La URI se utiliza solo en el servidor y no se envía al navegador.
 
 ## OrganizaciÃ³n de Angular
 
@@ -67,5 +67,9 @@ La interfaz usa la API de Express para consultar y modificar inventario. Todas l
 | Inventario para el panel | `GET /api/inventory` |
 
 `PUT` reemplaza los campos editables y `PATCH` modifica solo los campos enviados. Para confirmar un despacho se usa `POST /api/dispatches/:codigo/confirm`; esa operaciÃƒÂ³n actualiza existencias y registra movimiento y telemetrÃƒÂ­a mediante el RPC de Supabase. Un despacho confirmado no se puede eliminar.
+
+## Consultas en MongoDB
+
+Al abrir la pantalla Consultas, Express copia a MongoDB las existencias de productos y los movimientos actuales de la empresa autenticada. Se actualizan las colecciones `consulta_stock` y `consulta_movimientos`; las búsquedas por tarima, lote y producto se registran en `consulta_busquedas`. MongoDB es una copia para consulta y evaluación; Supabase sigue siendo la fuente principal. Si MongoDB no está disponible, la pantalla muestra el error y continúa consultando los datos de Supabase.
 
 Aplica `database/migrations/20261202_supabase_products.sql` en Supabase para habilitar tablas, permisos y polÃƒÂ­ticas de acceso para estas rutas.

@@ -1,34 +1,11 @@
 const express = require("express");
 const path = require("path");
-const { MongoClient } = require("mongodb");
+const { checkMongoConnection } = require("./mongo-storage");
 const apiRoutes = require("./api-routes");
 const app = express();
 const PORT = process.env.PORT || 3001;
 const frontendPath = path.join(__dirname, "frontend", "dist", "frontend", "browser");
 app.use(express.json({ limit: "1mb" }));
-let mongoClient;
-let mongoConnection;
-
-async function checkMongoConnection() {
-    if (!mongoClient) {
-        mongoClient = new MongoClient(process.env.MONGODB_URI, {
-            serverSelectionTimeoutMS: 5000
-        });
-    }
-
-    if (!mongoConnection) {
-        mongoConnection = mongoClient.connect().catch(error => {
-            mongoConnection = null;
-            throw error;
-        });
-    }
-
-    await mongoConnection;
-    const databaseName = process.env.MONGODB_DB?.trim();
-    const database = databaseName ? mongoClient.db(databaseName) : mongoClient.db();
-    await database.command({ ping: 1 });
-}
-
 app.get("/api/config", (_req, res) => {
     const url = process.env.SUPABASE_URL;
     const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;

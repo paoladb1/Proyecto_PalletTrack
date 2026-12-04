@@ -4,6 +4,10 @@
         <p>Rastrea tarimas y lotes, y consulta existencias en todos los almacenes.</p>
     </div>
 </section>
+<section class="mongo-sync-status" role="status" aria-live="polite">
+    <p>{{ mongoSyncMessage() }}</p>
+    @if (mongoSearchMessage()) { <p>{{ mongoSearchMessage() }}</p> }
+</section>
 <mat-card class="table-card trace-card">
     <div class="table-heading">
         <div>
@@ -37,7 +41,7 @@
             <h3>Stock por almacén</h3>
             <p>Existencias de cada producto en cada almacén</p>
         </div>
-        <label class="ui-field stock-search"><span>Buscar producto</span><input [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Nombre o SKU" /></label>
+        <label class="ui-field stock-search"><span>Buscar producto</span><input [ngModel]="search()" (ngModelChange)="search.set($event)" (blur)="logStockSearch()" placeholder="Nombre o SKU" /></label>
     </div>
     <div class="table-scroll">
         <table mat-table [dataSource]="stockRows()" class="data-table">
