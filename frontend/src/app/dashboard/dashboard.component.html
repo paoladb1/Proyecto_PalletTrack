@@ -12,7 +12,7 @@
 <section class="stats-grid" aria-label="Resumen de inventario">
   <mat-card class="stat-card">
     <div class="stat-head">
-      <span class="stat-icon blue">PR</span>
+      <span class="stat-icon blue"><img src="/logo/producto.svg" alt="Productos" /></span>
       <span class="stat-label">CATÁLOGO</span>
     </div>
     <div class="stat-value">{{ inventory.products().length }}</div>
@@ -21,7 +21,7 @@
   </mat-card>
   <mat-card class="stat-card">
     <div class="stat-head">
-      <span class="stat-icon green">UB</span>
+      <span class="stat-icon green"><img src="/logo/almacenes.svg" alt="Almacén" /></span>
       <span class="stat-label">ALMACÉN</span>
     </div>
     <div class="stat-value">{{ inventory.locations().length }}</div>
@@ -30,7 +30,7 @@
   </mat-card>
   <mat-card class="stat-card">
     <div class="stat-head">
-      <span class="stat-icon amber">QR</span>
+      <span class="stat-icon amber"><img src="/logo/despacho pendiente.svg" alt="Operación" /></span>
       <span class="stat-label">OPERACIÓN</span>
     </div>
     <div class="stat-value">{{ pendingDispatches }}</div>
@@ -39,7 +39,7 @@
   </mat-card>
   <mat-card class="stat-card">
     <div class="stat-head">
-      <span class="stat-icon violet">ST</span>
+      <span class="stat-icon violet"><img src="/logo/inventario.svg" alt="Existencias" /></span>
       <span class="stat-label">EXISTENCIAS</span>
     </div>
     <div class="stat-value">{{ totalUnits | number }}</div>
@@ -48,6 +48,43 @@
   </mat-card>
 </section>
 <section class="lower-grid">
-  <mat-card class="panel-card"><div class="panel-title"><div><h3>Productos recientes</h3><p>Artículos en tu inventario</p></div><a mat-button color="primary" routerLink="/productos">Ver catálogo →</a></div><div class="recent-list">@for (product of inventory.products().slice(0, 4); track product.sku) {<div class="recent-row"><span class="product-mark">{{ product.producto.slice(0, 1) }}</span><span class="recent-name"><strong>{{ product.producto }}</strong><small>{{ product.sku }}</small></span><span class="recent-stock">{{ inventory.stock(product) | number }} <small>{{ product.unidad }}</small></span></div>}</div></mat-card>
-  <mat-card class="panel-card quick-card"><div><h3>Accesos rápidos</h3><p>Continúa con una tarea frecuente</p></div><a mat-button routerLink="/productos"><span class="quick-mark blue">+</span> Agregar un producto <span class="arrow">→</span></a><a mat-button routerLink="/despachos"><span class="quick-mark amber">QR</span> Revisar despachos <span class="arrow">→</span></a><a mat-button routerLink="/ubicaciones"><span class="quick-mark green">UB</span> Consultar ubicaciones <span class="arrow">→</span></a></mat-card>
+  <mat-card class="panel-card">
+    <div class="panel-title">
+      <div>
+        <h3>Productos recientes</h3>
+        <p>Artículos en tu inventario</p>
+      </div>
+      <a mat-button color="primary" routerLink="/productos">Ver catálogo →</a>
+    </div>
+    <div class="recent-list">@for (product of inventory.products().slice(0, 4); track product.sku) {
+      <div class="recent-row"><span class="product-mark">{{ product.producto.slice(0, 1) }}</span>
+        <span class="recent-name"><strong>{{ product.producto }}</strong>
+          <small>{{ product.sku }}</small></span>
+          <span class="recent-stock">{{ inventory.stock(product) | number }} 
+            <small>{{ product.unidad }}</small>
+          </span>
+        </div>}
+      </div>
+  </mat-card>
+  <mat-card class="panel-card quick-card">
+    <div>
+      <h3>Accesos rápidos</h3>
+      <p>Continúa con una tarea frecuente</p>
+    </div>
+    <a mat-button routerLink="/productos">
+      <span class="quick-mark blue">
+        <img src="/logo/producto nuevo.svg" alt="Productos" />
+      </span> Agregar un producto <span class="arrow">→</span>
+    </a>
+    <a mat-button routerLink="/despachos">
+      <span class="quick-mark amber">
+        <img src="/logo/revisar.svg" alt="Despachos" />
+      </span> Revisar despachos <span class="arrow">→</span>
+    </a>
+    <a mat-button routerLink="/ubicaciones">
+      <span class="quick-mark green">
+        <img src="/logo/ubicaciones.svg" alt="Ubicaciones" />
+      </span> Consultar ubicaciones <span class="arrow">→</span>
+    </a>
+  </mat-card>
 </section>

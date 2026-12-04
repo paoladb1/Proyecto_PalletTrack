@@ -82,6 +82,7 @@
     align-items: center; 
     justify-content: space-between; 
 }
+.stat-head img { width: 44px; height: 44px; object-fit: contain; }
 
 .stat-icon, .quick-mark { 
     display: inline-grid; 
@@ -234,6 +235,7 @@
     border-radius: 8px; 
     font-size: 9px; 
 }
+.quick-mark img { width: 30px; height: 30px; object-fit: contain; }
 .arrow { 
     margin-left: auto; 
     color: #8ca0b2; 
