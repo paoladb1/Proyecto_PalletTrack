@@ -138,14 +138,79 @@ function mapResource(resource, row) {
 
 router.use(authenticate);
 
+router.post("/products/:sku/transfer", async (req, res, next) => {
+    try {
+        const { transferId, almacenOrigen, almacenDestino, cantidad } = req.body ?? {};
+        if (typeof transferId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(transferId)
+            || typeof almacenOrigen !== "string" || !almacenOrigen.trim()
+            || typeof almacenDestino !== "string" || !almacenDestino.trim()
+            || !Number.isInteger(cantidad) || cantidad <= 0) {
+            return res.status(400).json({ message: "Selecciona almacenes válidos y una cantidad entera mayor a cero." });
+        }
+
+        const { data, error } = await req.db.rpc("transfer_product_between_warehouses", {
+            p_transfer_id: transferId,
+            p_sku: req.params.sku,
+            p_almacen_origen: almacenOrigen.trim(),
+            p_almacen_destino: almacenDestino.trim(),
+            p_cantidad: cantidad
+        });
+        if (error) throw error;
+        if (!data?.product || !data?.transfer) throw new Error("Supabase no devolvió el resultado del traspaso.");
+
+        const transfer = data.transfer;
+        const mongoDocument = {
+            movimiento_id: transfer.id,
+            company_id: req.companyId,
+            user_id: transfer.user_id,
+            tipo: "traspaso_producto",
+            evento: "Traspaso de producto",
+            sku: transfer.sku,
+            producto: transfer.producto,
+            unidad: transfer.unidad,
+            almacen_origen: transfer.almacen_origen,
+            almacen_destino: transfer.almacen_destino,
+            cantidad: transfer.cantidad,
+            existencias_origen: transfer.existencias_origen,
+            existencias_destino: transfer.existencias_destino,
+            fecha: transfer.created_at,
+            created_at: new Date(transfer.created_at)
+        };
+
+        try {
+            const database = await getMongoDatabase();
+            const collection = database.collection("consulta_movimientos");
+            await collection.createIndex({ company_id: 1, movimiento_id: 1 }, { unique: true });
+            await collection.updateOne(
+                { company_id: req.companyId, movimiento_id: transfer.id },
+                { $set: mongoDocument },
+                { upsert: true }
+            );
+            return res.json({ product: data.product, mongoSynced: true, transferId: transfer.id });
+        } catch (mongoError) {
+            console.error("Product transfer MongoDB logging failed:", mongoError instanceof Error ? mongoError.message : String(mongoError));
+            return res.json({
+                product: data.product,
+                mongoSynced: false,
+                transferId: transfer.id,
+                message: "Las existencias y el traspaso quedaron guardados en Supabase, pero MongoDB no está disponible. Reintenta el registro cuando se restablezca; el mismo traspaso no volverá a descontarse."
+            });
+        }
+    } catch (error) {
+        next(error);
+    }
+});
+
 router.post("/mongo/consultas/sync", async (req, res, next) => {
     try {
-        const [productsResult, movementsResult] = await Promise.all([
+        const [productsResult, movementsResult, transfersResult] = await Promise.all([
             req.db.from("Producto").select(resources.products.columns).eq("company_id", req.companyId),
-            req.db.from("Movimiento").select(resources.movements.columns).eq("company_id", req.companyId)
+            req.db.from("Movimiento").select(resources.movements.columns).eq("company_id", req.companyId),
+            req.db.from("product_transfers").select("id,user_id,sku,producto,unidad,almacen_origen,almacen_destino,cantidad,existencias_origen,existencias_destino,created_at").eq("company_id", req.companyId)
         ]);
         if (productsResult.error) throw productsResult.error;
         if (movementsResult.error) throw movementsResult.error;
+        if (transfersResult.error) throw transfersResult.error;
 
         const database = await getMongoDatabase();
         const products = database.collection("consulta_stock");
@@ -168,7 +233,25 @@ router.post("/mongo/consultas/sync", async (req, res, next) => {
             company_id: req.companyId,
             sync_id: syncId,
             synced_at: syncedAt
-        }));
+        })).concat(transfersResult.data.map(transfer => ({
+            movimiento_id: transfer.id,
+            company_id: req.companyId,
+            user_id: transfer.user_id,
+            tipo: "traspaso_producto",
+            evento: "Traspaso de producto",
+            sku: transfer.sku,
+            producto: transfer.producto,
+            unidad: transfer.unidad,
+            almacen_origen: transfer.almacen_origen,
+            almacen_destino: transfer.almacen_destino,
+            cantidad: transfer.cantidad,
+            existencias_origen: transfer.existencias_origen,
+            existencias_destino: transfer.existencias_destino,
+            fecha: transfer.created_at,
+            created_at: new Date(transfer.created_at),
+            sync_id: syncId,
+            synced_at: syncedAt
+        })));
 
         if (productDocuments.length) {
             await products.bulkWrite(productDocuments.map(document => ({

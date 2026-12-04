@@ -40,6 +40,15 @@
 .metric-caption { color: #94a0ac; font-size: 11px; }
 
 .product-form-card, .product-list-card { border: 1px solid #e6ecf2; border-radius: 15px !important; background: #fff; box-shadow: 0 5px 18px #173b5b08 !important; }
+.transfer-card { margin-bottom: 18px; padding: 20px 22px; border: 1px solid #dce8f2; border-radius: 15px !important; background: #fff; box-shadow: 0 5px 18px #173b5b08 !important; }
+.transfer-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+.transfer-heading h3 { margin: 5px 0; color: #1d3c58; font-size: 17px; }
+.transfer-heading p { margin: 0; color: #8190a0; font-size: 12px; }
+.transfer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.transfer-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.transfer-actions button { min-height: 40px; border-radius: 9px; }
+.transfer-pending { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #f0dfbf; border-radius: 9px; color: #805c22; background: #fffaf0; font-size: 12px; }
+.transfer-success-notice { border: 1px solid #d6eadf; color: #31735b; background: #f4fbf7; }
 .product-form-card { margin-bottom: 18px; padding: 22px 24px 17px; }
 .form-heading, .warehouse-heading, .list-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
 .form-heading { padding-bottom: 18px; border-bottom: 1px solid #edf1f5; }
@@ -66,6 +75,7 @@
 }
 .form-control input:focus, .form-control select:focus { border-color: #327eb6; box-shadow: 0 0 0 3px #327eb61c; }
 .form-control input:disabled, .form-control select:disabled { color: #7d8a96; background: #f5f7f9; cursor: not-allowed; }
+.form-control input[readonly] { color: #718296; background: #f5f7f9; cursor: not-allowed; }
 .form-grid .form-control { width: 100%; }
 .warehouse-add-row .form-control { width: 100%; }
 .warehouse-stock-card .form-control { margin-bottom: 14px; }
@@ -130,6 +140,9 @@
   .product-metrics { grid-template-columns: 1fr; gap: 9px; }
   .metric-card, .metric-card:last-child { min-height: 88px; grid-column: auto; padding: 14px 16px; }
   .product-form-card { padding: 17px 14px 13px; }
+  .transfer-card { padding: 16px 14px; }
+  .transfer-grid { grid-template-columns: 1fr; gap: 12px; }
+  .transfer-actions { align-items: stretch; flex-direction: column-reverse; }
   .form-heading { align-items: flex-start; }
   .form-grid { grid-template-columns: 1fr; gap: 0; }
   .warehouse-heading { align-items: flex-start; }

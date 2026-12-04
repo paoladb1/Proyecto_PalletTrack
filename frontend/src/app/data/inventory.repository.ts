@@ -18,6 +18,13 @@ export interface MongoConsultasSyncResult {
   syncedAt: string;
 }
 
+export interface ProductTransferResult {
+  product: Product;
+  mongoSynced: boolean;
+  transferId: string;
+  message?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class InventoryRepository {
   constructor(private readonly supabase: SupabaseService) {}
@@ -40,6 +47,10 @@ export class InventoryRepository {
 
   setActive(sku: string, active: boolean): Promise<Product> {
     return this.request<Product>(`/api/products/${encodeURIComponent(sku)}`, { method: 'PATCH', body: JSON.stringify({ activo: active }) });
+  }
+
+  transferProduct(sku: string, value: { transferId: string; almacenOrigen: string; almacenDestino: string; cantidad: number }): Promise<ProductTransferResult> {
+    return this.request<ProductTransferResult>(`/api/products/${encodeURIComponent(sku)}/transfer`, { method: 'POST', body: JSON.stringify(value) });
   }
 
   createWarehouse(nombre: string): Promise<Warehouse> {

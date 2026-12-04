@@ -23,6 +23,13 @@ export class ProductsComponent implements OnInit {
   readonly saving = signal(false);
   readonly editingSku = signal<string | null>(null);
   readonly selectedWarehouse = signal('');
+  readonly transferProduct = signal<Product | null>(null);
+  readonly transferOrigin = signal('');
+  readonly transferDestination = signal('');
+  readonly transferQuantity = signal(1);
+  readonly transferId = signal('');
+  readonly transferError = signal('');
+  readonly transferMessage = signal('');
   readonly columns = ['sku', 'producto', 'unidad', 'stock', 'almacenes', 'estado', 'acciones'];
   readonly draft: Product = this.emptyProduct();
   readonly filtered = computed(() => {
@@ -59,6 +66,91 @@ export class ProductsComponent implements OnInit {
   get totalUnits(): number { return this.inventory.products().filter(item => item.activo !== false).reduce((sum, item) => sum + this.inventory.stock(item), 0); }
   warehouseNames(names: string[] = []): string {
     return names.join(', ') || '—';
+  }
+
+  get transferOrigins(): string[] {
+    const product = this.transferProduct();
+    return (product?.almacenes ?? []).filter(name => Number(product?.existencias[name] ?? 0) > 0);
+  }
+
+  get transferDestinations(): string[] {
+    return this.inventory.warehouses().map(warehouse => warehouse.nombre).filter(name => name !== this.transferOrigin());
+  }
+
+  get transferOriginStock(): number {
+    const product = this.transferProduct();
+    return Number(product?.existencias[this.transferOrigin()] ?? 0);
+  }
+
+  startTransfer(product: Product): void {
+    const origin = product.almacenes.find(name => Number(product.existencias[name] ?? 0) > 0) ?? '';
+    const destination = this.inventory.warehouses().find(item => item.nombre !== origin)?.nombre ?? '';
+    this.transferProduct.set(product);
+    this.transferOrigin.set(origin);
+    this.transferDestination.set(destination);
+    this.transferQuantity.set(1);
+    this.transferId.set(crypto.randomUUID());
+    this.transferError.set('');
+    this.transferMessage.set('');
+  }
+
+  changeTransferOrigin(name: string): void {
+    this.transferOrigin.set(name);
+    if (this.transferDestination() === name) {
+      this.transferDestination.set(this.inventory.warehouses().find(item => item.nombre !== name)?.nombre ?? '');
+    }
+    this.transferError.set('');
+  }
+
+  cancelTransfer(): void {
+    this.closeTransferForm();
+    this.transferMessage.set('');
+  }
+
+  private closeTransferForm(): void {
+    this.transferProduct.set(null);
+    this.transferOrigin.set('');
+    this.transferDestination.set('');
+    this.transferId.set('');
+    this.transferError.set('');
+  }
+
+  async saveTransfer(): Promise<void> {
+    const product = this.transferProduct();
+    const origin = this.transferOrigin();
+    const destination = this.transferDestination();
+    const quantity = Number(this.transferQuantity());
+    if (!product || !origin || !destination || origin === destination) {
+      this.transferError.set('Selecciona un almacén de origen y otro de destino.');
+      return;
+    }
+    if (!Number.isInteger(quantity) || quantity <= 0 || quantity > this.transferOriginStock) {
+      this.transferError.set(`La cantidad debe ser un entero entre 1 y ${this.transferOriginStock}.`);
+      return;
+    }
+
+    this.saving.set(true);
+    this.transferError.set('');
+    try {
+      const result = await this.repository.transferProduct(product.sku, {
+        transferId: this.transferId() || crypto.randomUUID(),
+        almacenOrigen: origin,
+        almacenDestino: destination,
+        cantidad: quantity
+      });
+      this.inventory.products.update(items => items.map(item => item.sku === result.product.sku ? result.product : item));
+      if (result.mongoSynced) {
+        this.closeTransferForm();
+        this.transferMessage.set(`Traspaso de ${quantity} ${product.unidad} de ${origin} a ${destination} guardado en MongoDB.`);
+      } else {
+        this.transferId.set(result.transferId);
+        this.transferMessage.set(result.message || 'El inventario se movió, pero falta registrar el traspaso en MongoDB. Puedes reintentar sin duplicar el movimiento.');
+      }
+    } catch (error) {
+      this.transferError.set(this.errorMessage(error));
+    } finally {
+      this.saving.set(false);
+    }
   }
 
   addWarehouse(): void {
@@ -129,6 +221,19 @@ export class ProductsComponent implements OnInit {
     if (this.inventory.products().some(item => item.sku.toLocaleUpperCase() === sku && item.sku !== oldSku)) { this.error.set('Ya existe un producto con ese SKU.'); return; }
 
     const previous = this.inventory.products().find(item => item.sku === oldSku);
+    if (previous) {
+      const existingStockChanged = previous.almacenes.some(warehouse =>
+        Number(existencias[warehouse] ?? 0) !== Number(previous.existencias[warehouse] ?? 0)
+      );
+      const newWarehouseHasStock = this.draft.almacenes.some(warehouse =>
+        !previous.almacenes.includes(warehouse) && Number(existencias[warehouse] ?? 0) > 0
+      );
+      if (existingStockChanged || newWarehouseHasStock) {
+        this.error.set('Para cambiar existencias usa Mover, así queda registrado el traspaso.');
+        return;
+      }
+    }
+
     const value: Product = {
       ...this.draft,
       sku,

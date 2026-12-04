@@ -16,6 +16,7 @@
   </div>
 }
 @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+@if (transferMessage() && !transferProduct()) { <div class="notice transfer-success-notice" role="status">{{ transferMessage() }}</div> }
 
 <section class="product-metrics">
   <mat-card class="metric-card">
@@ -35,6 +36,49 @@
     </div>
   </mat-card>
 </section>
+
+@if (transferProduct(); as product) {
+  <mat-card class="transfer-card">
+    <div class="transfer-heading">
+      <div>
+        <span class="eyebrow">TRASPASO DE EXISTENCIAS</span>
+        <h3>{{ product.producto }} · {{ product.sku }}</h3>
+        <p>Mueve inventario entre almacenes; el evento queda en la bitácora de MongoDB.</p>
+      </div>
+      <button mat-button type="button" (click)="cancelTransfer()" [disabled]="saving()">Cerrar</button>
+    </div>
+    @if (transferError()) { <p class="form-error" role="alert">{{ transferError() }}</p> }
+    @if (transferMessage()) { <p class="transfer-pending" role="status">{{ transferMessage() }}</p> }
+    <div class="transfer-grid">
+      <label class="form-control">
+        <span>Almacén de origen</span>
+        <select [ngModel]="transferOrigin()" (ngModelChange)="changeTransferOrigin($event)" [disabled]="saving() || !!transferMessage()">
+          <option value="">Selecciona el origen</option>
+          @for (name of transferOrigins; track name) { <option [value]="name">{{ name }} ({{ product.existencias[name] }} {{ product.unidad }})</option> }
+        </select>
+      </label>
+      <label class="form-control">
+        <span>Almacén de destino</span>
+        <select [ngModel]="transferDestination()" (ngModelChange)="transferDestination.set($event)" [disabled]="saving() || !!transferMessage() || !transferOrigin()">
+          <option value="">Selecciona el destino</option>
+          @for (name of transferDestinations; track name) { <option [value]="name">{{ name }}</option> }
+        </select>
+      </label>
+      <label class="form-control">
+        <span>Cantidad ({{ product.unidad }} · disponibles: {{ transferOriginStock }})</span>
+        <input type="number" min="1" [max]="transferOriginStock" step="1" [ngModel]="transferQuantity()" (ngModelChange)="transferQuantity.set($event)" [disabled]="saving() || !!transferMessage() || !transferOrigin()" />
+      </label>
+    </div>
+    @if (!transferOrigins.length) { <p class="transfer-pending">Este producto no tiene existencias mayores a cero para mover.</p> }
+    @if (transferDestinations.length === 0) { <p class="transfer-pending">Registra otro almacén antes de realizar un traspaso.</p> }
+    <div class="transfer-actions">
+      <button mat-button type="button" (click)="cancelTransfer()" [disabled]="saving()">Cancelar</button>
+      <button mat-flat-button color="primary" type="button" (click)="saveTransfer()" [disabled]="saving() || !transferOrigins.length || !transferDestinations.length">
+        {{ saving() ? 'Procesando...' : transferMessage() ? 'Reintentar registro en MongoDB' : 'Confirmar traspaso' }}
+      </button>
+    </div>
+  </mat-card>
+}
 
 @if (formOpen()) {
   <mat-card class="product-form-card">
@@ -108,7 +152,7 @@
               </div>
               <label class="form-control stock-control">
                 <span>Existencias</span>
-                <input type="number" min="0" step="1" [ngModel]="draft.existencias[name]" (ngModelChange)="draft.existencias[name] = $event" [disabled]="saving()" />
+                <input type="number" min="0" step="1" [ngModel]="draft.existencias[name]" (ngModelChange)="draft.existencias[name] = $event" [disabled]="saving()" [readonly]="!!editingSku()" />
               </label>
             </div>
           }
@@ -181,6 +225,7 @@
         <td mat-cell *matCellDef="let row">
           <span class="product-actions">
             <button mat-button [disabled]="saving()" (click)="edit(row)">Editar</button>
+            <button mat-button [disabled]="saving() || row.activo === false" (click)="startTransfer(row)">Mover</button>
             <button mat-button class="delete-button" [disabled]="saving()" (click)="toggleActive(row)">
               {{ row.activo === false ? 'Activar' : 'Dar de baja' }}
             </button>
